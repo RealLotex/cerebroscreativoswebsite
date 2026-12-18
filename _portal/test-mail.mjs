@@ -5,7 +5,7 @@ import {digest} from './auth.mjs'
 const src=name=>fs.readFileSync(new URL(name,import.meta.url),'utf8')
 const dispatch=Function('return ('+src('avisos.js')+')')()
 const db=new DatabaseSync(':memory:')
-for(const name of ['schema.sql','academy.sql','security.sql'])db.exec(src(name))
+for(const name of ['schema.sql','academy.sql','security.sql','learning.sql'])db.exec(src(name))
 const api={async request({body:{sql,params}}){
   const result=sql.split(';').filter(s=>s.trim()).map(q=>({success:true,results:db.prepare(q).all(...params)}))
   return {result}

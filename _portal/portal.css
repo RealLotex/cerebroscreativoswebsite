@@ -78,6 +78,7 @@ summary{color:var(--green);cursor:pointer;font-weight:700;padding:5px 0}
 .metric:nth-child(4){background:#deecfa;color:#28466b}
 .metric b{display:block;font-size:2.1rem;letter-spacing:-.04em}
 .quick{display:flex;flex-wrap:wrap;gap:9px}
+.getting-started{margin-top:20px;background:#fffdf4}
 .quick button{font-size:.9rem}
 .warn{background:#fae3d2;color:#753a12;margin-bottom:22px}
 .filter{margin:14px 0 24px}
@@ -104,6 +105,8 @@ button[data-jump]:focus-visible{outline-color:#b5620a}
 #enter .loginOptions button{border:0;background:transparent;padding:6px;min-height:38px;color:var(--green);margin:0;width:100%}
 .loginOptions{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
 .help{font-size:.84rem}
+progress{display:block;width:100%;height:14px;accent-color:var(--green);margin:0 0 12px}
+button[data-resume]{max-width:100%;overflow-wrap:anywhere}
 #panel nav{gap:3px}
 #panel nav button{padding-inline:11px}
 @media(max-width:600px){#panel nav{display:grid;grid-template-columns:repeat(3,1fr)}#panel nav button{padding:6px 3px;font-size:.82rem}}

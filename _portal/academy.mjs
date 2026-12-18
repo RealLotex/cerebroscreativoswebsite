@@ -24,9 +24,14 @@ export function academicQueries(db,user){
   const q=(sql,...args)=>args.length?db.prepare(sql).bind(...args):db.prepare(sql)
   const args=admin?[]:[user.id]
   const statements={
-    resources:q(`SELECT m.id,m.group_id,m.kind,m.title,m.body,m.link,m.due,m.created
-      FROM materials m JOIN groups_cc g ON m.group_id=g.id
-      WHERE (${group}) AND m.visible=1 ORDER BY m.created DESC`,...args),
+    resources:q(`SELECT m.id,m.group_id,m.kind,m.title,m.body,m.link,m.due,m.created,
+      q.question,q.a,q.b,q.c,q.hint${staff?',q.answer':''}
+      FROM materials m JOIN groups_cc g ON m.group_id=g.id LEFT JOIN practice q ON q.material=m.id
+      WHERE (${group}) AND m.visible=1 ORDER BY m.created DESC,m.rowid DESC`,...args),
+    progress:q(`SELECT p.enrollment,p.material,p.attempts,p.completed FROM progress p
+      JOIN enrollments e ON e.id=p.enrollment JOIN groups_cc g ON g.id=e.group_id
+      JOIN materials m ON m.id=p.material AND m.group_id=g.id
+      WHERE ${enrollment} AND m.visible=1 AND e.active=1`,...args),
     work:q(`SELECT w.id,w.task,w.enrollment,w.body,w.link,w.submitted,w.feedback,w.result
       FROM work w JOIN enrollments e ON e.id=w.enrollment JOIN groups_cc g ON g.id=e.group_id
       JOIN materials m ON m.id=w.task AND m.group_id=g.id
@@ -54,16 +59,36 @@ export async function academicAction(db,user,path,b){
   const mine='SELECT id FROM groups_cc WHERE teacher=? OR ?=1'
   const access=[user.id,Number(admin)]
   const change=async s=>(await s.run()).meta.changes?ok:denied()
-  const audit=(action,target)=>stmt('INSERT INTO audit(actor,action,target) VALUES(?,?,?)',user.id,action,target)
+  const audit=(action,target)=>stmt('INSERT INTO audit(actor,action,target) SELECT ?,?,? WHERE changes()=1',user.id,action,target)
   const logged=async (s,target)=>{
     const [result]=await db.batch([s,audit(path.slice(5),target)])
     return result.results.length?ok:denied()
   }
   if(path==='/api/material'&&staff){
     if(!clean(b.title,110)||!clean(b.group,32)||!clean(b.body)||!url(b.link)||!['Material','Aviso','Tarea','Grabación'].includes(b.kind)||(b.due&&!date(b.due)))return invalid()
-    return change(stmt(`INSERT INTO materials(group_id,author,kind,title,body,link,due)
-      SELECT id,?,?,?,?,?,? FROM groups_cc WHERE id=? AND id IN (${mine}) ON CONFLICT DO NOTHING`,
-      user.id,b.kind,b.title.trim(),b.body.trim(),b.link,b.kind==='Tarea'&&b.due?b.due:null,b.group,...access))
+    const practice=[b.question,b.a,b.b,b.c,b.hint,b.answer].some(Boolean)
+    if(practice && (!['Material','Grabación'].includes(b.kind)||!clean(b.question,250)||!clean(b.hint,320)
+      ||![b.a,b.b,b.c].every(x=>clean(x,140))||!['a','b','c'].includes(b.answer)||
+      new Set([b.a,b.b,b.c].map(x=>x.trim().toLowerCase())).size!==3))return error('La práctica requiere una pregunta, tres opciones distintas, la respuesta correcta y una pista.')
+    const id=crypto.randomUUID().replaceAll('-','')
+    const actions=[stmt(`INSERT INTO materials(id,group_id,author,kind,title,body,link,due)
+      SELECT ?,id,?,?,?,?,?,? FROM groups_cc WHERE id=? AND id IN (${mine}) ON CONFLICT DO NOTHING RETURNING id`,
+      id,user.id,b.kind,b.title.trim(),b.body.trim(),b.link,b.kind==='Tarea'&&b.due?b.due:null,b.group,...access)]
+    if(practice)actions.push(stmt(`INSERT INTO practice(material,question,a,b,c,answer,hint)
+      SELECT id,?,?,?,?,?,? FROM materials WHERE id=?`,b.question.trim(),b.a.trim(),b.b.trim(),b.c.trim(),b.answer,b.hint.trim(),id))
+    const [inserted]=await db.batch(actions)
+    return inserted.results.length?ok:denied()
+  }
+  if(path==='/api/progress'&&!staff){
+    if(!clean(b.enrollment,32)||!clean(b.material,32)||![undefined,'a','b','c'].includes(b.answer))return invalid()
+    const response=b.answer??''
+    return change(stmt(`INSERT INTO progress(enrollment,material,attempts,completed)
+      SELECT e.id,m.id,q.material IS NOT NULL,CASE WHEN q.material IS NULL OR q.answer=? THEN unixepoch() END
+      FROM materials m JOIN enrollments e ON e.group_id=m.group_id LEFT JOIN practice q ON q.material=m.id
+      WHERE e.id=? AND e.person=? AND e.active=1 AND m.id=? AND m.visible=1
+      AND m.kind IN ('Material','Grabación') AND ((q.material IS NULL)=(?=''))
+      ON CONFLICT(enrollment,material) DO UPDATE SET attempts=progress.attempts+1,completed=excluded.completed
+      WHERE progress.completed IS NULL`,response,b.enrollment,user.id,b.material,response))
   }
   if(path==='/api/archive'&&staff&&clean(b.id,32)){
     return change(stmt(`UPDATE materials SET visible=0 WHERE id=? AND group_id IN (${mine}) AND visible=1`,b.id,...access))
@@ -164,8 +189,8 @@ export async function academicAction(db,user,path,b){
     const result=await db.batch([
       stmt(`UPDATE dues SET state=?,resolution=?,paid=CASE WHEN ?='Pagada' THEN unixepoch() END
         WHERE id=? AND state IN ('Pendiente','En revisión') AND state<>? RETURNING id`,b.state,b.resolution,b.state,b.id,b.state),
-      stmt("DELETE FROM proofs WHERE charge=? AND EXISTS (SELECT 1 FROM dues WHERE id=? AND state='Pendiente')",b.id,b.id),
-      audit('cuota '+b.state,b.id)])
+      audit('cuota '+b.state,b.id),
+      stmt("DELETE FROM proofs WHERE charge=? AND changes()=1 AND EXISTS (SELECT 1 FROM dues WHERE id=? AND state='Pendiente')",b.id,b.id)])
     return result[0].results.length?ok:denied()
   }
   return denied()

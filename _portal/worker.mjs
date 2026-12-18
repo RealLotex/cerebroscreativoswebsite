@@ -5,7 +5,7 @@ import {html,css,js} from './ui.mjs'
 
 const origin='https://portal.cerebroscreativos.org'
 const headers={
-  'Cache-Control':'private, no-store, max-age=0',
+  'Cache-Control':'private, no-store, no-transform, max-age=0',
   'Referrer-Policy':'no-referrer',
   'Content-Security-Policy':"default-src 'none'; img-src 'self' https://cerebroscreativos.org; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
   'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
@@ -51,7 +51,7 @@ async function overview(db,user){
     list('SELECT e.id,e.student,e.group_id'+membership+' ORDER BY e.student',user.id),
     list(`SELECT l.id,l.group_id,l.starts,l.topic,l.state FROM lessons l WHERE l.group_id IN
          (${user.owner?'SELECT id FROM groups_cc WHERE ? IS NOT NULL':staff?'SELECT id FROM groups_cc WHERE teacher=?':'SELECT group_id FROM enrollments WHERE person=? AND active=1'})
-         AND l.starts>=date('now','-3 hours','-120 days') ORDER BY l.starts LIMIT 500`,user.id),
+         AND l.starts>=date('now','-3 hours','-120 days') ORDER BY l.starts`,user.id),
     list(`SELECT a.lesson,a.enrollment,a.state FROM attendance a WHERE a.enrollment IN (SELECT e.id ${membership}) AND a.lesson IN
          (SELECT id FROM lessons WHERE starts>=date('now','-3 hours','-120 days'))`,user.id),
     list(`SELECT r.id,r.enrollment,r.kind,r.message,r.reply,r.created FROM requests r WHERE r.enrollment IN
@@ -68,7 +68,11 @@ async function handle(request,db){
   const url=new URL(request.url),path=url.pathname,method=request.method
   if(url.origin!==origin)return missing()
   if(method==='GET'||method==='HEAD'){
-    if(path==='/')return send(html,'text/html; charset=utf-8')
+    if(path==='/'){
+      const sessionHint=request.headers.get('cookie')?.includes('__Host-cc=')
+      const view=sessionHint?html:html.replace('<section id="login" hidden>','<section id="login">').replace('Cargando el portal…','')
+      return send(view,'text/html; charset=utf-8')
+    }
     if(path==='/app.css')return send(css,'text/css; charset=utf-8')
     if(path==='/app.js')return send(js,'text/javascript; charset=utf-8')
     if(path==='/robots.txt')return send('User-agent: *\nDisallow: /\n','text/plain')
@@ -140,6 +144,16 @@ async function handle(request,db){
   if(!b)return missing()
   const staff=user.role==='colaborador'
   if(!await allow(db,'action:'+user.id,staff?140:35,60))return limited()
+  if(path==='/api/password'){
+    if(![b.current,b.code].every(v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v))||b.current===b.code)return invalid()
+    if(!await allow(db,'password:'+user.id,5,600))return limited()
+    const current=await digest(b.current)
+    const saved=await stmt(`UPDATE people SET login_hash=? WHERE id=? AND login_hash=? AND active=1 AND EXISTS(
+        SELECT 1 FROM sessions WHERE digest=? AND person=people.id AND expires>unixepoch()) RETURNING id`,
+        await digest(b.code),user.id,current,session).first()
+    if(!saved)return fail(403,'La contraseña actual es incorrecta o tu sesión venció.')
+    return json({ok:true},200,{'Set-Cookie':cookie('',0)})
+  }
   if(path==='/api/profile'){
     if(typeof b.notices!=='boolean'||typeof b.phone!=='string'||!/^[0-9() +.-]{0,30}$/.test(b.phone))return invalid()
     return changed(stmt('UPDATE people SET phone=?,notices=? WHERE id=? AND active=1',b.phone.trim(),Number(b.notices),user.id))
@@ -168,7 +182,23 @@ async function handle(request,db){
   }
   if(path==='/api/lesson'){
     if(!id(b.group)||!isoDate(b.starts)||!valid(b.topic,100,2))return invalid()
+    const weeks=b.weeks??1
+    if(!Number.isInteger(weeks)||weeks<1||weeks>16||!/^20\d\d-/.test(b.starts))return invalid()
     if(!await allow(db,'lesson:'+user.id,35,3600))return limited()
+    if(weeks>1){
+      // La serie se crea entera. Conservar las suspensiones y no duplicar citas.
+      const rows=await stmt(`WITH RECURSIVE dates(starts,n) AS (
+          SELECT ?,1 UNION ALL SELECT strftime('%Y-%m-%dT%H:%M',starts,'+7 days'),n+1 FROM dates WHERE n<?
+        ), available AS MATERIALIZED (
+          SELECT id FROM groups_cc WHERE id=? AND (teacher=? OR ?=1)
+          AND NOT EXISTS(SELECT 1 FROM lessons l JOIN dates d ON l.starts=d.starts WHERE l.group_id=groups_cc.id)
+        )
+        INSERT INTO lessons(group_id,starts,topic) SELECT g.id,d.starts,? FROM available g CROSS JOIN dates d
+        RETURNING id`,b.starts,weeks,b.group,...access,b.topic.trim()).all()
+      if(rows.results.length===weeks)return ok()
+      const own=await stmt(mine+' AND id=?',...access,b.group).first()
+      return own?fail(409,'Una de las fechas ya está ocupada o suspendida. No se agendó la serie. Revisá el calendario del grupo.'):forbidden()
+    }
     const r=await stmt(`INSERT INTO lessons(group_id,starts,topic) SELECT id,?,? FROM groups_cc WHERE id=? AND (teacher=? OR ?=1)
       ON CONFLICT(group_id,starts) DO UPDATE SET state='programada',topic=excluded.topic WHERE lessons.state='suspendida' RETURNING id`,
       b.starts,b.topic.trim(),b.group,...access).first()

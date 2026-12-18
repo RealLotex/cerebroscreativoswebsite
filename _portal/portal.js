@@ -7,7 +7,10 @@ const states=['presente','ausente','justificada']
 const staff=()=>data.user.role==='colaborador'
 const hidden=(key,value)=>`<input type="hidden" name="${key}" value="${esc(value)}">`
 const options=(items,selected='')=>items.map(([k,v])=>`<option value="${esc(k)}" ${k===selected?'selected':''}>${esc(v)}</option>`).join('')
-const choose=(label,key,items,selected)=>`<label>${label}<select required name="${key}">${options(items,selected)}</select></label>`
+const choose=(label,key,items,selected)=>{
+  const explicit=items.length>1&&!selected&&['person','enrollment','group','teacher'].includes(key)
+  return `<label>${label}<select required name="${key}">${explicit?'<option value="">Elegí una opción</option>':''}${options(items,selected)}</select></label>`
+}
 const form=(action,items,button)=>`<form data-action="${action}" method="post">${items}<button>${button}</button></form>`
 const message=(key,label)=>`<label>${label}<textarea name="${key}" required minlength="2" maxlength="500"></textarea></label>`
 const members=group=>data.members.filter(m=>m.group_id===group)
@@ -59,7 +62,9 @@ function groups(){
 function agenda(){
   if(!data.groups.length)return noGroups
   const create=staff()?form('lesson',choose('Grupo','group',data.groups.map(g=>[g.id,g.course+' · '+g.schedule]))+
-    '<label>Fecha y hora de Argentina<input required type="datetime-local" name="starts"></label><label>Tema<input required name="topic" maxlength="100" minlength="2"></label>','Agendar clase'):''
+    '<label>Fecha y hora de Argentina<input required type="datetime-local" name="starts"></label><label>Tema<input required name="topic" maxlength="100" minlength="2"></label>'+
+    choose('Repetición','weeks',Array.from({length:16},(_,i)=>[i+1,i?`${i+1} clases · una por semana`:'Una sola clase']))+
+    '<p class="quiet">Las clases semanales se repiten el mismo día y a la misma hora. Podés suspender fechas individuales.</p>','Agendar clase'):''
   const entries=data.lessons.map(l=>{
     const g=data.groups.find(i=>i.id===l.group_id)
     const attendance=members(g.id).map(m=>{
@@ -75,7 +80,8 @@ function agenda(){
   })
   const idx=data.lessons.findIndex(l=>new Date(l.starts+'-03:00').getTime()>Date.now()-90*60000)
   const upcoming=idx<0?[]:entries.slice(idx),past=(idx<0?entries:entries.slice(0,idx)).reverse()
-  return `<div class="grid"><article><h2>Agenda</h2><p class="quiet">Horarios de Argentina</p>${upcoming.join('')||'<p>No hay próximas clases agendadas.</p>'}</article>
+  const download=data.lessons.some(isUpcoming)?'<button class="outline" type="button" id="calendar">Descargar agenda (.ics) ↓</button><p class="quiet">Guardá los horarios de inicio en tu calendario. Si hay cambios, volvé a descargar la agenda.</p>':''
+  return `<div class="grid"><article><h2>Agenda</h2><p class="quiet">Horarios de Argentina</p>${download}${upcoming.join('')||'<p>No hay próximas clases agendadas.</p>'}</article>
   ${staff()?`<article><h2>Agendar una clase</h2>${create}</article>`:''}
   <article><h2>Clases anteriores</h2><p class="quiet">Últimos 120 días</p>${past.join('')||'<p>Todavía no hay clases registradas.</p>'}</article></div>`
 }
@@ -100,7 +106,12 @@ function profile(){
   return `<article><h2>Mis datos</h2><p>${esc(u.name)} · ${esc(u.email)}</p>
     ${form('profile',`<label>Teléfono opcional<input type="tel" maxlength="30" name="phone" value="${esc(u.phone)}"></label>
     <label><input type="checkbox" name="notices" ${u.notices?'checked':''}>Recibir avisos de actividad por correo</label>`,'Guardar cambios')}
-    <div class="line"><a href="mailto:contacto@cerebroscreativos.org?subject=Actualizar%20acceso">Solicitar cambio de correo o de clave</a></div></article>`
+    <div class="line">${fold('Cambiar contraseña',form('password',
+      hidden('email',u.email)+'<label>Contraseña actual<input name="current" type="password" autocomplete="current-password" required maxlength="128"></label>'+
+      '<label>Nueva contraseña (12 caracteres o más)<input name="code" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>'+
+      '<label>Repetí la nueva contraseña<input name="repeat" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>'+
+      '<p>Al guardar se cerrarán todas tus sesiones.</p>','Actualizar contraseña'))}</div>
+    <div class="line"><a href="mailto:contacto@cerebroscreativos.org?subject=Actualizar%20acceso">Solicitar cambio de correo</a></div></article>`
 }
 function render(){
   const tabs={Inicio:dashboard,...(admin()?{Personas:people,Inscripciones:enrollment}:{}),
@@ -136,6 +147,13 @@ document.addEventListener('submit',async e=>{
   const values=Object.fromEntries(new FormData(form))
   if(op==='profile')values.notices=form.elements.notices.checked
   if(op==='membership')values.active=values.active==='yes'
+  if(op==='lesson'){
+    values.weeks=Number(values.weeks)
+    if(values.weeks>1){
+      const last=new Date(Date.parse(values.starts+'Z')+604800000*(values.weeks-1)).toISOString().slice(0,10)
+      if(!confirm(`¿Agendar ${values.weeks} clases semanales hasta el ${date(last)} inclusive?`))return
+    }
+  }
   if(confirmAction[op]&&!confirm(confirmAction[op]))return
   const button=form.querySelector('button')
   button.disabled=true
@@ -144,6 +162,18 @@ document.addEventListener('submit',async e=>{
       await call('recover',{email:values.email})
       loginMode('activate')
       alertUser('Si tu cuenta está activa, recibirás un código en el próximo envío de la academia. Revisá también el correo no deseado.')
+      clearTimeout(feedbackTimer)
+      return
+    }
+    if(op==='password'){
+      if(values.code!==values.repeat)throw Error('Las contraseñas no coinciden.')
+      if(values.code===values.current)throw Error('Elegí una contraseña diferente a la actual.')
+      const [current,code]=await Promise.all([values.current,values.code].map(value=>passwordKey(data.user.email,value)))
+      await call('password',{current,code})
+      ++generation
+      reset()
+      loginMode('login')
+      alertUser('Contraseña actualizada. Ingresá de nuevo para continuar.')
       clearTimeout(feedbackTimer)
       return
     }
@@ -156,8 +186,14 @@ document.addEventListener('submit',async e=>{
     await call(op,values)
     if(op==='login'||op==='activate'){form.reset();loginMode('login')}
     await refresh()
+    if(op==='progress'&&data){
+      const completed=data.progress.some(p=>p.material===values.material&&p.enrollment===values.enrollment&&p.completed)
+      alertUser(completed?'¡Listo! Guardamos tu avance.':'Probá de nuevo con la pista.')
+      focusMaterial(values.material)
+      return
+    }
     if(op==='attendance')for(const detail of document.querySelectorAll('details'))if(detail.dataset.lesson===values.lesson)detail.open=true
-    alertUser(saved[op]??'Cambios guardados.')
+    alertUser(op==='lesson'&&values.weeks>1?values.weeks+' clases agendadas.':saved[op]??'Cambios guardados.')
   }catch(err){alertUser(err.message,true)}
   finally{button.disabled=false}
 })
@@ -166,6 +202,7 @@ el('out').onclick=async()=>{
   catch{alertUser('No pudimos cerrar la sesión. Intentá de nuevo antes de dejar este equipo.',true)}
 }
 window.addEventListener('pageshow',async e=>{
+  if(!e.persisted&&!el('login').hidden)return
   if(e.persisted)reset()
   try{await refresh();alertUser('')}
   catch{reset();alertUser('No se pudo consultar el portal. Revisá tu conexión.',true)}

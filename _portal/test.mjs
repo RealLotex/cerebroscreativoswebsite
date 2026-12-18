@@ -10,6 +10,7 @@ const sql = new DatabaseSync(':memory:')
 sql.exec(fs.readFileSync(new URL('schema.sql',import.meta.url),'utf8'))
 sql.exec(fs.readFileSync(new URL('academy.sql',import.meta.url),'utf8'))
 sql.exec(fs.readFileSync(new URL('security.sql',import.meta.url),'utf8'))
+sql.exec(fs.readFileSync(new URL('learning.sql',import.meta.url),'utf8'))
 sql.exec('PRAGMA foreign_keys=ON')
 const exec=(s,...v)=>sql.prepare(s).run(...v)
 const one=(s,...v)=>sql.prepare(s).get(...v)
@@ -43,14 +44,15 @@ exec("INSERT INTO owners(person) VALUES('x')")
 assert.equal(one("SELECT person FROM outbox WHERE event='certificado'").person,'a')
 
 if(process.argv.includes('--serve')){
-  createServer(async (req,res)=>{
+  const server=createServer(async (req,res)=>{
     const chunks=[]
     for await (const chunk of req) chunks.push(chunk)
     const h={...req.headers}
-    if(h.origin==='http://127.0.0.1:'+(process.env.TEST_PORT||8334))h.origin=origin
+    if(h.origin==='http://127.0.0.1:'+server.address().port)h.origin=origin
     const r=await app.fetch(new Request(origin+req.url,{method:req.method,headers:h,body:chunks.length?Buffer.concat(chunks):undefined}),{DB})
     res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()))
-  }).listen(Number(process.env.TEST_PORT)||8334,'127.0.0.1')
+  })
+  server.listen(Number(process.env.TEST_PORT??8334),'127.0.0.1',()=>process.send?.(server.address().port))
 }else{
   const api=(path,cookie='',body,from=origin,ip='127.0.0.1')=>app.fetch(new Request(origin+'/api/'+path,{
     method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,
@@ -110,10 +112,28 @@ if(process.argv.includes('--serve')){
   await code('cancel',u,{id:lesson.id},403)
   await code('cancel',t,{id:lesson.id},200)
   assert.equal((await me(a)).lessons.find(l=>l.id===lesson.id).state,'suspendida')
+  const series={...meeting,starts:meeting.starts.slice(0,10)+'T16:30',weeks:4}
+  await code('lesson',u,series,403)
+  await code('lesson',t,{...series,weeks:17},400)
+  await code('lesson',t,series,200)
+  await code('lesson',t,{...series,weeks:6},409)
+  const repeats=(await me(a)).lessons.filter(l=>l.starts.endsWith('16:30'))
+  assert.equal(repeats.length,4)
+  assert.equal(Date.parse(repeats[3].starts+'Z')-Date.parse(repeats[0].starts+'Z'),21*86400000)
+  assert.equal((await me(b)).lessons.length,1)
   const x=await login('x')
   assert.equal((await me(x)).people.length,5)
+  const newKey='1'.repeat(64)
+  await code('password',u,{current:newKey,code:didacticKey},403)
+  await code('password',u,{current:didacticKey,code:newKey},200)
+  await code('me',u,null,401)
+  await code('login','',{email:'u@example.test',code:didacticKey},401)
+  await code('login','',{email:'u@example.test',code:newKey},200)
+  const renewed=await api('login','',{email:'u@example.test',code:newKey})
+  assert.equal(renewed.status,200)
+  const other=renewed.headers.get('set-cookie').split(';')[0]
   assert.equal((await me(t)).people,undefined)
-  for(const c of [a,t,u,b])await code('person',c,{email:'no@example.test',name:'Nadie',role:'cliente'},403)
+  for(const c of [a,t,other,b])await code('person',c,{email:'no@example.test',name:'Nadie',role:'cliente'},403)
   await code('person',x,{email:'c@example.test',name:'C',role:'cliente'},200)
   const client=one("SELECT id FROM people WHERE email='c@example.test'").id
   await code('group',x,{course:'Programación',schedule:'Miércoles',teacher:'t',room:'https://meet.jit.si/ejemplo',classroom:''},200)
@@ -151,7 +171,7 @@ if(process.argv.includes('--serve')){
   await code('resolve',x,resolved,200)
   assert.equal((await me(a)).dues[0].state,'Pagada')
   const mat={group:'g',title:'Mi tarea',kind:'Tarea',body:'Probá un pincel',link:'',due:''}
-  await code('material',u,mat,403)
+  await code('material',other,mat,403)
   await code('material',t,{...mat,link:'javascript:bad'},400)
   await code('material',t,mat,200)
   const task=(await me(a)).resources[0].id
@@ -159,12 +179,37 @@ if(process.argv.includes('--serve')){
   const work={enrollment:'e',task,body:'Entrega',link:''}
   await code('work',b,work,403)
   await code('work',a,work,200)
-  assert.equal((await me(u)).work.length,0)
+  assert.equal((await me(other)).work.length,0)
   const review={id:(await me(t)).work[0].id,result:'Aprobada',feedback:'¡Muy bien!'}
-  await code('review',u,review,403)
+  await code('review',other,review,403)
   await code('review',t,review,200)
   assert.equal((await me(a)).work[0].result,'Aprobada')
   await code('work',a,work,403)
+  const material={...mat,kind:'Material',title:'Formas',question:'¿Cuántos lados tiene un triángulo?',a:'2',b:'3',c:'4',hint:'Contá los vértices',answer:'b'}
+  await code('material',t,{...material,a:'3'},400)
+  await code('material',other,material,403)
+  await code('material',t,material,200)
+  const quiz=(await me(a)).resources.find(m=>m.question)
+  assert.equal(quiz.answer,undefined)
+  assert.equal((await me(t)).resources.find(m=>m.question).answer,'b')
+  const attempt={material:quiz.id,enrollment:'e'}
+  await code('progress',b,{...attempt,answer:'a'},403)
+  await code('progress',b,{...attempt,enrollment:'f',answer:'a'},403)
+  await code('progress',a,attempt,403)
+  await code('progress',a,{...attempt,answer:'a'},200)
+  assert.equal((await me(a)).progress[0].completed,null)
+  assert.equal((await me(b)).progress.length,0)
+  assert.equal((await me(other)).progress.length,0)
+  await code('progress',a,{...attempt,answer:'b'},200)
+  assert.ok((await me(t)).progress[0].completed>0)
+  assert.equal((await me(t)).progress[0].attempts,2)
+  await code('progress',a,{...attempt,answer:'a'},403)
+  await code('material',t,{...mat,kind:'Grabación',title:'Clase 1'},200)
+  const replay=(await me(a)).resources.find(m=>m.kind==='Grabación')
+  await code('progress',a,{material:replay.id,enrollment:'e'},200)
+  await code('archive',t,{id:quiz.id},200)
+  assert.equal((await me(a)).progress.length,1)
+  assert.equal((await me(a)).resources.some(m=>m.question),false)
   await code('access',x,{id:client,action:'desactivar'},200)
   await code('access',x,{id:client,action:'activar'},200)
   assert.equal(one("SELECT COUNT(*) n FROM outbox WHERE person=? AND event='clave' AND status='pendiente'",client).n,1)

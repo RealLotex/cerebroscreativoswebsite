@@ -2,7 +2,7 @@ const admin=()=>Boolean(data.user.owner)
 const localDay=()=>new Date(Date.now()-10800000).toISOString().slice(0,10)
 const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'}).format(n/100)
 const groupsList=()=>data.groups.map(g=>[g.id,g.course+' · '+g.schedule])
-const students=()=>data.roster.map(m=>[m.id,m.student+' · '+m.course+' · '+m.schedule+(m.active?'':' · finalizado')])
+const students=()=>data.roster.map(m=>[m.id,m.student+' · '+m.course+' · '+m.schedule+' · '+(data.people.find(p=>p.id===m.person)?.email??'')+(m.active?'':' · finalizado')])
 const field=(key,label,max=100,type='text',value='',optional=false)=>`<label>${label}<input type="${type}" name="${key}" value="${esc(value)}" maxlength="${max}" ${optional?'':'required'}></label>`
 const linkField=(name='link',label='Enlace opcional',value='')=>field(name,label,700,'url',value,true)
 const openLink=(url,label)=>/^https:\/\//.test(url)?`<a class="external" href="${esc(url)}" rel="noopener noreferrer" target="_blank">${label} · ${esc(new URL(url).hostname)} →</a>`:''
@@ -30,13 +30,15 @@ function dashboard(){
     return `<div class="line"><small>${when(l.starts)}</small><h3>${esc(g.course)}</h3><p>${esc(l.topic)}</p>${goodLink('Entrar a clase',g.room)||'<a href="https://cerebroscreativos.org/aula/">Abrir el aula →</a>'}</div>`
   }).join('')
   const actions=admin()?`<div class="quick"><button data-jump="Personas">Dar de alta</button><button data-jump="Inscripciones">Inscribir</button><button data-jump="Certificados">Emitir certificado</button><button data-jump="Cuotas">Cargar cuota</button></div>`:''
-  return actions+`<div class="metrics">${metrics.join('')}</div>`+
+  const steps=admin()&&!data.roster.length?`<article class="getting-started"><h2>Empezá tu primera comisión</h2>
+    <p>Primero agregá a las familias y a los docentes en Personas. En Inscripciones, creá el grupo con su horario y asigná a cada estudiante. Después, en Clases, agendá los encuentros.</p></article>`:''
+  return actions+steps+`<div class="metrics">${metrics.join('')}</div>`+
     (late.length?`<button class="warn" data-jump="Cuotas">Cuotas vencidas · ${late.length} · Revisar →</button>`:'')+
     `<div class="grid">${box('Próximas clases',upcoming||'<p>No hay clases programadas por ahora. Consultá los horarios de tus cursos y enlaces de acceso en la sección de grupos o cursos.</p>')}
     <div>${!staff()?box('Mi progreso',`<p>${prev} asistencias en los últimos 120 días · ${data.work.filter(w=>w.result==='Aprobada').length} tareas aprobadas</p>${data.members.map(m=>{
       const present=data.attendance.filter(a=>a.enrollment===m.id&&a.state==='presente').length
       const total=data.attendance.filter(a=>a.enrollment===m.id).length
-      return `<div class="line"><strong>${esc(m.student)} · ${esc(data.groups.find(g=>g.id===m.group_id)?.course)}</strong><p>${total?present+' de '+total+' clases con asistencia registrada':'Aún sin asistencias registradas'}</p></div>`
+      return `<div class="line"><strong>${esc(m.student)} · ${esc(data.groups.find(g=>g.id===m.group_id)?.course)}</strong><p>${total?present+' de '+total+' clases con asistencia registrada':'Aún sin asistencias registradas'}</p>${learningProgress(m)}</div>`
     }).join('')}`):''}
     ${admin()?box('Academia',`<p>${data.roster.filter(m=>m.active).length} inscripciones activas · ${data.groups.length} grupos</p><p>${data.people.filter(p=>p.role==='colaborador'&&p.active).length} integrantes del equipo</p>
        <p>Correos pendientes o en proceso · ${data.mail.length}</p>
@@ -60,14 +62,59 @@ function workRow(task,m){
   if(!staff()&&(!submission||submission.result==='Para revisar'))body+=fold('Entregar tarea',form('work',hidden('task',task.id)+hidden('enrollment',m.id)+longText('body','Respuesta')+linkField('link','Enlace al trabajo (opcional)')+'<p class="quiet">Si usás Drive, compartí el archivo solo con tu docente.</p>','Enviar entrega'))
   return body+'</div>'
 }
+const learningItem=m=>m.kind==='Material'||m.kind==='Grabación'
+const progressFor=(m,s)=>data.progress.find(p=>p.material===m.id&&p.enrollment===s.id)
+function learningProgress(student){
+  const list=data.resources.filter(m=>learningItem(m)&&m.group_id===student.group_id).reverse()
+  if(!list.length)return ''
+  const remaining=list.filter(m=>!progressFor(m,student)?.completed)
+  const done=list.length-remaining.length
+  return `<p>${done} de ${list.length} materiales completados</p>
+    <progress value="${done}" max="${list.length}" aria-label="Avance de ${esc(student.student)}"></progress>
+    ${remaining.length?`<button class="outline" data-jump="Materiales" data-resume="${esc(remaining[0].id)}">Continuar · ${esc(remaining[0].title)} →</button>`:'<strong>¡Estás al día!</strong>'}`
+}
+function practiceFields(){
+  return `<details id="practice"><summary>Agregar una práctica opcional</summary>
+    <p>El estudiante podrá reintentar con una pista. Completá todos los campos si querés incluirla.</p>
+    ${field('question','Pregunta',250,'text','',true)}
+    ${['a','b','c'].map(k=>field(k,'Opción '+k.toUpperCase(),140,'text','',true)).join('')}
+    <label>Respuesta correcta<select name="answer">${options([['','Elegir'],['a','Opción A'],['b','Opción B'],['c','Opción C']])}</select></label>
+    ${field('hint','Pista para volver a intentar',320,'text','',true)}</details>`
+}
+function practiceCard(item){
+  if(!learningItem(item))return ''
+  const list=members(item.group_id)
+  if(staff()){
+    const counts=list.filter(s=>progressFor(item,s)?.completed).length
+    return (item.question?`<p>${esc(item.question)}</p><p>Respuesta correcta · ${esc(item[item.answer])}</p>`:'')+
+      fold(`Avance del grupo · ${counts} de ${list.length}`,list.map(s=>{
+        const p=progressFor(item,s)
+        return `<p>${esc(s.student)} · ${p?.completed?'Completado':p?.attempts?'En práctica':'Pendiente'}</p>`
+      }).join('')||'Sin estudiantes')
+  }
+  return list.map(s=>{
+    const p=progressFor(item,s)
+    const ids=hidden('enrollment',s.id)+hidden('material',item.id)
+    const practice=item.question?choose(esc(item.question),'answer',[['','Elegí una respuesta'],['a',item.a],['b',item.b],['c',item.c]]):''
+    const hint=p?.attempts?`<p>Volvé a probar. Una pista para ayudarte</p><p>${esc(item.hint)}</p>`:''
+    return `<div class="line"><strong>${esc(s.student)}</strong>${p?.completed?`<p>✓ ${item.question?'¡Respuesta correcta! ':''}Material completado</p>`:
+      form('progress',ids+hint+practice,item.question?'Comprobar respuesta':'Marcar como completado')}</div>`
+  }).join('')
+}
+el('section').addEventListener('change',e=>{
+  if(!e.target.matches('select[name=kind]')||!el('practice'))return
+  const hide=e.target.value==='Aviso'
+  el('practice').hidden=hide
+  for(const item of el('practice').querySelectorAll('input,select'))item.disabled=hide
+})
 function resources(tasks){
   if(!data.groups.length)return noGroups
   const kinds=tasks?hidden('kind','Tarea')+field('due','Entrega opcional',10,'date','',true):choose('Tipo','kind',['Material','Grabación','Aviso'].map(k=>[k,k]))
-  const create=staff()?`<article>${fold(tasks?'＋ Asignar tarea':'＋ Publicar material o aviso',form('material',choose('Grupo','group',groupsList())+kinds+field('title','Título',110)+longText('body',tasks?'Consigna':'Descripción')+linkField()+'<p class="quiet">Solo lo verá el grupo elegido. Verificá los permisos de los enlaces.</p>','Publicar en el grupo'))}</article>`:''
-  const cards=data.resources.filter(m=>(m.kind==='Tarea')===tasks).map(m=>`<article data-row>
+  const create=staff()?`<article>${fold(tasks?'＋ Asignar tarea':'＋ Publicar material o aviso',form('material',choose('Grupo','group',groupsList())+kinds+field('title','Título',110)+longText('body',tasks?'Consigna':'Descripción')+linkField()+(tasks?'':practiceFields())+'<p class="quiet">Solo lo verá el grupo elegido. Verificá los permisos de los enlaces.</p>','Publicar en el grupo'))}</article>`:''
+  const cards=data.resources.filter(m=>(m.kind==='Tarea')===tasks).map(m=>`<article data-row tabindex="-1" id="item-${esc(m.id)}">
     <small>${esc(data.groups.find(g=>g.id===m.group_id)?.course)} · ${esc(m.kind)}</small>
     <h3>${esc(m.title)}</h3>${m.due?`<p>Entrega · ${date(m.due)}</p>`:''}<p class="text">${esc(m.body)}</p>${openLink(m.link,'Abrir recurso')}
-    ${tasks?members(m.group_id).map(s=>workRow(m,s)).join(''):''}
+    ${tasks?members(m.group_id).map(s=>workRow(m,s)).join(''):practiceCard(m)}
     ${staff()?fold('Opciones',mini('archive',m.id,'Archivar para todo el grupo')):''}</article>`)
   return create+searchRows(tasks?'Buscar tarea':'Buscar material')+`<div class="grid">${cards.join('')||'<p>No hay publicaciones todavía.</p>'}</div>`
 }
@@ -128,7 +175,7 @@ function enrollment(){
 }
 function issue(){
   const create=data.roster.length?form('award',choose('Inscripción','enrollment',students())+field('title','Nombre del certificado',88)+field('issued','Fecha de emisión',10,'date',localDay())+
-    '<p class="quiet">Comprobá el nombre y la cursada. La familia podrá descargar el PDF y recibirá un aviso si tiene las notificaciones activas.</p>','Emitir certificado'):'Primero inscribí al estudiante.'
+    '<p class="quiet">Al emitirlo confirmás que el estudiante completó esta formación. Verificá nombre, curso y correo. La familia podrá descargar el PDF y recibirá un aviso si tiene las notificaciones activas.</p>','Emitir certificado'):'Primero inscribí al estudiante.'
   return `<div class="grid">${box('Nuevo certificado',create)}${box('Historial',searchRows('Buscar certificado')+data.issued.map(a=>`<div class="line" data-row>
     <strong>${esc(a.student)}</strong><p>${esc(a.course)} · ${esc(a.title)} · ${date(a.issued)}</p><small>${esc(a.id.toUpperCase())}</small>
     ${a.revoked?'Revocado':fold('Opciones',mini('revoke',a.id,'Revocar certificado'))}</div>`).join(''))}</div>`
@@ -145,8 +192,14 @@ el('section').addEventListener('click',e=>{
   if(!jump)return
   tab=jump.dataset.jump
   render()
-  window.scrollTo(0,0)
+  if(jump.dataset.resume)focusMaterial(jump.dataset.resume)
+  else window.scrollTo(0,0)
 })
+function focusMaterial(id){
+  const item=el('item-'+id)
+  item?.focus({preventScroll:true})
+  item?.scrollIntoView({block:'center'})
+}
 const confirmAction={
   person:'¿Confirmás el alta y la invitación al correo indicado?',
   access:'¿Confirmás el cambio de acceso? Se cerrarán las sesiones vigentes de esa persona.',
@@ -180,7 +233,7 @@ function loginMode(mode){
   form.dataset.action=mode
   form.action='/api/'+mode
   form.querySelector('h1').textContent=activating?'Creá tu contraseña':recover?'Recuperar acceso':'Acceder'
-  el('hint').textContent=activating?'Usá el código que recibiste por correo. Elegí una contraseña de al menos 12 caracteres.':recover?'Ingresá el correo de tu cuenta para solicitar un código nuevo.':'Ingresá con el correo que registraste en la academia.'
+  el('hint').textContent=activating?'Usá el código que recibiste por correo. Elegí una contraseña de al menos 12 caracteres.':recover?'Ingresá el correo de tu cuenta. Los códigos salen con los avisos de la academia, aproximadamente cada dos horas entre las 7 y las 23 h de Argentina.':'Ingresá con el correo que registraste en la academia.'
   el('passRow').hidden=recover
   el('passRow').querySelector('span').textContent=activating?'Nueva contraseña':'Contraseña'
   form.elements.code.disabled=recover
@@ -198,3 +251,38 @@ function loginMode(mode){
 }
 for(const btn of el('enter').querySelectorAll('[data-mode]'))btn.onclick=()=>loginMode(btn.dataset.mode)
 if(location.hash==='#activar')loginMode('activate')
+
+const isUpcoming=l=>l.state==='programada' && Date.parse(l.starts+'-03:00')>Date.now()
+function calendarText(){
+  const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z')
+  const safe=value=>value.replace(/\\/g,'\\\\').replace(/[\r\n]+/g,' ').replace(/[,;]/g,c=>'\\'+c)
+  const timestamp=stamp(new Date())
+  const lines=['BEGIN:VCALENDAR','PRODID:-//Cerebros Creativos//Agenda//ES','VERSION:2.0','CALSCALE:GREGORIAN']
+  for(const item of data.lessons.filter(isUpcoming)){
+    const group=data.groups.find(g=>g.id===item.group_id)
+    lines.push('BEGIN:VEVENT','UID:'+item.id+'@portal.cerebroscreativos.org',
+      'DTSTAMP:'+timestamp,'DTSTART:'+stamp(new Date(item.starts+'-03:00')),
+      'SUMMARY:'+safe('Cerebros Creativos · '+group.course),'CLASS:PRIVATE',
+      'URL:https://portal.cerebroscreativos.org/','END:VEVENT')
+  }
+  lines.push('END:VCALENDAR')
+  const encoder=new TextEncoder()
+  return lines.map(line=>{
+    let result='',bytes=0
+    for(const char of line){
+      const n=encoder.encode(char).length
+      if(bytes+n>75){result+='\r\n ';bytes=1}
+      result+=char;bytes+=n
+    }
+    return result
+  }).join('\r\n')+'\r\n'
+}
+el('section').addEventListener('click',e=>{
+  if(e.target.id!=='calendar')return
+  const a=document.createElement('a')
+  const url=URL.createObjectURL(new Blob([calendarText()],{type:'text/calendar;charset=utf-8'}))
+  a.href=url
+  a.download='agenda-cerebros-creativos.ics'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(url),30000)
+})
