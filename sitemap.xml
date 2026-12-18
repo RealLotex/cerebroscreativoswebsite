@@ -1,37 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset
-      xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-      xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
-            http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
-<!-- created with Free Online Sitemap Generator www.xml-sitemaps.com -->
-
-
-<url>
-  <loc>https://cerebroscreativos.org/</loc>
-  <lastmod>2026-02-14T14:00:39+00:00</lastmod>
-  <priority>1.00</priority>
-</url>
-<url>
-  <loc>https://cerebroscreativos.org/propuesta.html</loc>
-  <lastmod>2026-02-14T14:00:39+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://cerebroscreativos.org/propuestajr.html</loc>
-  <lastmod>2026-02-14T14:00:39+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://cerebroscreativos.org/propuestastudio.html</loc>
-  <lastmod>2026-02-14T14:00:39+00:00</lastmod>
-  <priority>0.80</priority>
-</url>
-<url>
-  <loc>https://cerebroscreativos.org/inscripciones</loc>
-  <lastmod>2026-02-14T14:00:39+00:00</lastmod>
-  <priority>0.64</priority>
-</url>
-
-
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://cerebroscreativos.org/</loc></url>
+<url><loc>https://cerebroscreativos.org/blog/</loc></url>
+<url><loc>https://cerebroscreativos.org/blog/cambiar-una-regla/</loc></url>
+<url><loc>https://cerebroscreativos.org/blog/dibujar-con-tres-formas/</loc></url>
+<url><loc>https://cerebroscreativos.org/blog/sonidos-de-casa/</loc></url>
+<url><loc>https://cerebroscreativos.org/cursos/</loc></url>
+<url><loc>https://cerebroscreativos.org/propuesta.html</loc></url>
+<url><loc>https://cerebroscreativos.org/propuestajr.html</loc></url>
+<url><loc>https://cerebroscreativos.org/propuestastudio.html</loc></url>
+<url><loc>https://cerebroscreativos.org/programacion-de-videojuegos-10-11.html</loc></url>
+<url><loc>https://cerebroscreativos.org/programacion-de-videojuegos-12-14.html</loc></url>
+<url><loc>https://cerebroscreativos.org/programacion-de-videojuegos-15.html</loc></url>
+<url><loc>https://cerebroscreativos.org/programacion-en-roblox.html</loc></url>
+<url><loc>https://cerebroscreativos.org/pequenos-programadores.html</loc></url>
+<url><loc>https://cerebroscreativos.org/produccion-musical.html</loc></url>
+<url><loc>https://cerebroscreativos.org/arte-digital.html</loc></url>
+<url><loc>https://cerebroscreativos.org/electronica-robotica.html</loc></url>
+<url><loc>https://cerebroscreativos.org/creador-de-contenidos.html</loc></url>
+<url><loc>https://cerebroscreativos.org/modelado-y-animacion-3d.html</loc></url>
+<url><loc>https://cerebroscreativos.org/contenidos-y-marketing.html</loc></url>
+<url><loc>https://cerebroscreativos.org/lectura-critica-y-storytelling.html</loc></url>
+<url><loc>https://cerebroscreativos.org/privacy-policy.html</loc></url>
+<url><loc>https://cerebroscreativos.org/terms-of-use.html</loc></url>
+<url><loc>https://cerebroscreativos.org/primeraclase.html</loc></url>
+<url><loc>https://cerebroscreativos.org/ingresardesdecelular.html</loc></url>
+<url><loc>https://cerebroscreativos.org/aula/</loc></url>
+<url><loc>https://cerebroscreativos.org/inscripciones</loc></url>
 </urlset>

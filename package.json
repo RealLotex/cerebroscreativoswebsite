@@ -1,10 +1,12 @@
 {
   "name": "webprevisional",
   "version": "1.0.0",
-  "description": "��#\u0000 \u0000c\u0000e\u0000r\u0000e\u0000b\u0000r\u0000o\u0000s\u0000c\u0000r\u0000e\u0000a\u0000t\u0000i\u0000v\u0000o\u0000s\u0000w\u0000e\u0000b\u0000s\u0000i\u0000t\u0000e\u0000\r\u0000 \u0000",
-  "main": "acceso-a-clases.js",
+  "description": "Cerebros Creativos. Cursos, blog y portal de autogestión.",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "node _sitekit/build.mjs",
+    "test": "node _portal/test.mjs",
+    "visual": "node verify-visual.mjs",
+    "editorial": "node _sitekit/publicar.mjs"
   },
   "repository": {
     "type": "git",
@@ -19,6 +21,8 @@
   },
   "homepage": "https://github.com/RealLotex/cerebroscreativoswebsite#readme",
   "devDependencies": {
-    "tailwindcss": "^3.4.19"
-  }
+    "tailwindcss": "^3.4.19",
+    "playwright": "1.62.1"
+  },
+  "private": true
 }

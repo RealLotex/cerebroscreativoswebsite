@@ -1,199 +1,102 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <link rel="icon" type="image/png" href="./cc-favicon.png">
-<title>Instructivo | Cerebros Creativos</title>
-    <style>
-        /* Paleta Cerebros Creativos */
-        :root {
-            --azul-primario: #004687; /* Azul profundo institucional */
-            --naranja-accent: #1ea4b0; /* Naranja creativo */
-            --gris-fondo: #032f5c;
-            --texto: #333333;
-        }
-
-        body { 
-            font-family: 'Segoe UI', Arial, sans-serif; 
-            line-height: 1.6; 
-            color: var(--texto); 
-            max-width: 900px; 
-            margin: 0 auto; 
-            padding: 0; 
-            background-color: var(--gris-fondo); 
-        }
-
-        header { 
-            background: var(--azul-primario); 
-            color: white; 
-            padding: 3rem 1rem; 
-            text-align: center; 
-            border-bottom: 6px solid var(--naranja-accent);
-        }
-
-        .container { padding: 20px; }
-
-        .step { 
-            background: white; 
-            padding: 30px; 
-            border-radius: 15px; 
-            margin-bottom: 2.5rem; 
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            border-top: 4px solid #eee;
-        }
-
-        h1 { margin: 0; font-size: 2.2rem; text-transform: uppercase; letter-spacing: 1px; }
-        h2 { color: var(--azul-primario); margin-top: 0; display: flex; align-items: center; }
-        .nota {margin: 50px 0px;}
-        .badge { 
-            background: var(--naranja-accent); 
-            color: white; 
-            padding: 5px 15px; 
-            border-radius: 50px; 
-            font-weight: bold; 
-            font-size: 0.8rem; 
-            margin-right: 0px;
-            text-transform: uppercase;
-        }
-
-        .screenshot { 
-            width: 100%; 
-            border: 1px solid #ddd; 
-            border-radius: 12px; 
-            margin: 20px 0; 
-            display: block; 
-            transition: transform 0.3s ease;
-        }
-
-        .screenshot:hover { transform: scale(1.01); }
-
-        a { color: var(--naranja-accent); font-weight: bold; text-decoration: none; }
-        a:hover { text-decoration: underline; }
-
-        footer { 
-            background: #032f5c;
-            color: #ccc; 
-            text-align: center; 
-            padding: 20px; 
-            margin-top: 50px; 
-        }
-
-        .instruccion-texto {
-            font-size: 1.1rem;
-            border-left: 4px solid var(--naranja-accent);
-            padding-left: 15px;
-            margin: 15px 0;
-        }
-
-        h3 {
-            font-size: 1.1rem;
-            border-left: 4px solid var(--naranja-accent);
-            padding-left: 15px;
-            margin: 15px 0;
-        }
-    </style>
-  <link href="./brand-theme.css?v=20260907-2" rel="stylesheet">
-</head>
-<body>
-
-<header>
-    <h1>Cerebros Creativos</h1>
-    <p>Manual del Estudiante: Acceso a Clases Virtuales</p>
-</header>
-
-<div class="container">
-
-  <div class="step">
-      <span class="badge">Paso 1</span>
-      <h2>Abrir el internet (Navegador / Explorador Web)</h2>
-      <p class="instruccion-texto">En nuestra computadora abrimos Chrome o Edge</p>
-      <img src="guiajitsi/navegadores.png" alt="Navegadores Edge y Chrome" class="screenshot">
-  </div>
-
-  <div class="step">
-      <span class="badge">Paso 2</span>
-      <h2>Ingresar a classroom.google.com</h2>
-      <p class="instruccion-texto"><span class="badge">En la barra de arriba</span> debemos escribir <a href="https://classroom.google.com" target="_blank">"classroom.google.com"</a>  y pulsar ENTER. Es posible que al ingresar nos salga un aviso que debamos aceptar pulsando en "Continuar".</p>
-      <img src="guiajitsi/enlaceclassroom.png" alt="Captura de pantalla botón más" class="screenshot">
-  </div>
-
-  <div class="step">
-    <span class="badge">Paso 3</span>
-    <h2>(Opcional) Tambien podemos buscar "Classroom" y elegir la opción que dice "Herramientas y Recursos para la administración del aula"</h2>
-    <img src="guiajitsi/resultadosgoogle.png" alt="Captura de pantalla botón más" class="screenshot">
+<!doctype html>
+<html lang="es-AR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tu primera clase · Cerebros Creativos</title><meta name="description" content="Tu primera clase de Cerebros Creativos">
+<link rel="canonical" href="https://cerebroscreativos.org/primeraclase.html"><meta name="theme-color" content="#fbfbf8">
+<meta property="og:locale" content="es_AR"><meta property="og:type" content="website">
+<meta property="og:title" content="Tu primera clase · Cerebros Creativos"><meta property="og:description" content="Tu primera clase de Cerebros Creativos">
+<meta property="og:url" content="https://cerebroscreativos.org/primeraclase.html"><meta property="og:image" content="https://cerebroscreativos.org/images/ni%C3%B1os-dise%C3%B1ando-3d.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/cc-favicon.png">
+<link rel="alternate" type="application/rss+xml" title="Blog de Cerebros Creativos" href="/blog/feed.xml">
+<link rel="preload" href="/media/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/media/site.css"><script defer src="/media/site.js"></script></head>
+<body><a class="skip" href="#principal">Saltar al contenido</a>
+<header class="top"><div class="wrap bar"><a class="logo" href="/"><img src="/cc-favicon.png" width="38" height="38" alt="">Cerebros Creativos</a>
+<nav id="menu" aria-label="Principal"><a href="/">Inicio</a><a href="/cursos/">Cursos</a><a href="/blog/">Blog</a><a href="/#metodo">Cómo aprendemos</a><a href="/#contacto">Contacto</a></nav>
+<div class="actions"><a href="/aula/" class="classlink" aria-label="Ir a clase"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9q2 0 2 2v8q0 2-2 2H4q-2 0-2-2V8q0-2 2-2M15 10l7-4v12l-7-4"/></svg><span>Ir a clase</span></a>
+<button id="toggle" aria-controls="menu" aria-expanded="false" aria-label="Menú"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+<a class="btn access" href="https://portal.cerebroscreativos.org/"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.8 7a3.8 3.8 0 1 1-7.6 0 3.8 3.8 0 1 1 7.6 0ZM4.5 21v-2a6 6 0 0 1 6-5h3a6 6 0 0 1 6 5v2"/></svg>Acceder</a></div></div></header>
+<main id="principal" class="wrap"><article class="post guide"><a class="link" href="/aula/"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7 7-7-7 7-7"/></svg> Volver al aula</a><h1>Tu primera clase</h1><div>
+<span>Paso 1</span>
+<h2>Abrir el internet (Navegador / Explorador Web)</h2>
+<p>En nuestra computadora abrimos Chrome o Edge</p>
+<img alt="Navegadores Edge y Chrome" loading="lazy" src="guiajitsi/navegadores.png"/>
 </div>
-
-  <div class="step">
-    <span class="badge">Paso 4</span>
-    <h2>Pulsar "Accede a Classroom"</h2>
-    <p class="instruccion-texto">Esto suele aparecer sólo la primera vez que entramos</p>
-    <img src="guiajitsi/classroomsincuenta.png" alt="Captura de pantalla menú desplegable" class="screenshot">
-  </div>
-
-  <div class="step">
-    <span class="badge">Paso 5</span>
-    <h2>Ingresar con nuestra Cuenta de Google (Gmail)</h2>
-    <p class="instruccion-texto">Si no tenemos, podemos crear una o usar la de un familiar!</p>
-    <img src="guiajitsi/paso1_login.png" alt="Captura de pantalla menú desplegable" class="screenshot">
-  </div>
-
-  <div class="step">
-    <span class="badge">Paso 6</span>
-    <h2>Elegir "Unirse a una clase"</h2>
-    <p class="instruccion-texto">busca el icono de <strong>MÁS (+)</strong> situado en la esquina superior derecha de la pantalla principal. Al hacer clic en el botón (+), se desplegarán dos opciones. Selecciona la que dice <strong>"Unirse a una clase"</strong>.</p>
-    <img src="guiajitsi/unirse.png" alt="Captura de pantalla menú desplegable" class="screenshot">
-  </div>
-
-
-  <div class="step">
-      <span class="badge">Paso 7</span>
-      <h2>Ingresar el Código del Aula</h2>
-      <p class="instruccion-texto">Se abrirá un cuadro. Escribe el código alfanumérico que Cerebros Creativos o tu profesor te entregó. Luego haz clic en el botón azul <strong>"Unirte"</strong> abajo a la derecha.</p>
-      <img src="guiajitsi/codigo.png" alt="Captura de pantalla cuadro de código" class="screenshot">
-  </div>
-
-  <div class="step">
-      <span class="badge">Paso 8</span>
-      <h2>Entrar a "Trabajo en clase"</h2>
-      <p class="instruccion-texto">Ya estás dentro del aula. Verás el nombre de tu trayecto. El enlace para unirse a la clase se encuentra en la sección <span class="badge">"Trabajo en Clase"</span>. Aquí encontrarás, además todos los contenidos y las clases grabadas que tu profesor publique.</p>
-      <img src="guiajitsi/trabajo-en-clase.png" alt="Captura de pantalla del tablón" class="screenshot">
-  </div>
-
-  <div class="step">
-      <span class="badge">Paso 9</span>
-      <h2>Buscar el link de la reunión Meet</h2>
-      <p class="instruccion-texto">Busca la publicación "UNIRSE A LA CLASE" y haz click en ella para desplegarla. Verás un enlace que empieza por <strong>https://meet.jit.si/...</strong>. <br>Cuando sea el día y la hora de iniciar, haz clic directamente sobre él para ingresar a la clase en vivo!</p>
-      <p class="instruccion-texto"><span class="badge">IMPORTANTE 👉</span> Usaremos el mismo link todas las semanas! Lo vas a encontrar siempre en el mismo lugar!</p>
-      <img src="guiajitsi/enlace.png" alt="Captura de pantalla link de Jitsi" class="screenshot">
-  </div>
-
-  <div class="step">
-      <span class="badge">Paso 10</span>
-      <h2>Habilitar Micrófono y Cámara</h2>
-      <p class="instruccion-texto">Al abrirse Jitsi, tu navegador te preguntará si permites usar la cámara. Haz clic en <strong>"Permitir"</strong> para poder participar en la clase.</p>
-      <img src="guiajitsi/permiso.png" alt="Captura de pantalla permisos navegador" class="screenshot">
-  </div>
-
-  <div class="step">
-      <span class="badge">Paso 11</span>
-      <h2>Escribir nuestro Nombre y Apellido.</h2>
-      <p class="instruccion-texto">Escribe tu nombre y apellido en el recuadro para que el profesor te identifique. Finalmente, presiona el botón azul <strong>"Entrar a la Reunión" (Join Meeting)</strong>.</p>
-      <img src="guiajitsi/nombre.png" alt="Captura de pantalla botón entrar Jitsi" class="screenshot">
-  </div>
-
-  <div class="step">
-    <span class="badge">Listo</span>
-    <h2>A esperar que empiece!</h2>
-    <p class="instruccion-texto">Ahora debemos esperar que sea la hora. Cuando el profe se conecte, la reunión comenzará automáticamente. <br><span class="badge">NO PULSAR</span> "SOY EL ANFITRIÓN" ya que esto nos llevará a otra pantalla y podría expulsarnos de la sala!</p>
-    <img src="guiajitsi/esperar.png" alt="Captura de pantalla botón entrar Jitsi" class="screenshot">
+<div>
+<span>Paso 2</span>
+<h2>Ingresar a classroom.google.com</h2>
+<p><span>En la barra de arriba</span> debemos escribir <a href="https://classroom.google.com" rel="noopener" target="_blank">"classroom.google.com"</a>  y pulsar ENTER. Es posible que al ingresar nos salga un aviso que debamos aceptar pulsando en "Continuar".</p>
+<img alt="Captura de pantalla botón más" loading="lazy" src="guiajitsi/enlaceclassroom.png"/>
 </div>
+<div>
+<span>Paso 3</span>
+<h2>(Opcional) Tambien podemos buscar "Classroom" y elegir la opción que dice "Herramientas y Recursos para la administración del aula"</h2>
+<img alt="Captura de pantalla botón más" loading="lazy" src="guiajitsi/resultadosgoogle.png"/>
 </div>
-
-<footer>
-    <p>&copy; Cerebros Creativos</p>
-</footer>
-
-  <script src="./brand-theme.js?v=20260907-2"></script>
-</body>
-</html>
+<div>
+<span>Paso 4</span>
+<h2>Pulsar "Accede a Classroom"</h2>
+<p>Esto suele aparecer sólo la primera vez que entramos</p>
+<img alt="Captura de pantalla menú desplegable" loading="lazy" src="guiajitsi/classroomsincuenta.png"/>
+</div>
+<div>
+<span>Paso 5</span>
+<h2>Ingresar con nuestra Cuenta de Google (Gmail)</h2>
+<p>Si no tenemos, podemos crear una o usar la de un familiar!</p>
+<img alt="Captura de pantalla menú desplegable" loading="lazy" src="guiajitsi/paso1_login.png"/>
+</div>
+<div>
+<span>Paso 6</span>
+<h2>Elegir "Unirse a una clase"</h2>
+<p>busca el icono de <strong>MÁS (+)</strong> situado en la esquina superior derecha de la pantalla principal. Al hacer clic en el botón (+), se desplegarán dos opciones. Selecciona la que dice <strong>"Unirse a una clase"</strong>.</p>
+<img alt="Captura de pantalla menú desplegable" loading="lazy" src="guiajitsi/unirse.png"/>
+</div>
+<div>
+<span>Paso 7</span>
+<h2>Ingresar el Código del Aula</h2>
+<p>Se abrirá un cuadro. Escribe el código alfanumérico que Cerebros Creativos o tu profesor te entregó. Luego haz clic en el botón azul <strong>"Unirte"</strong> abajo a la derecha.</p>
+<img alt="Captura de pantalla cuadro de código" loading="lazy" src="guiajitsi/codigo.png"/>
+</div>
+<div>
+<span>Paso 8</span>
+<h2>Entrar a "Trabajo en clase"</h2>
+<p>Ya estás dentro del aula. Verás el nombre de tu trayecto. El enlace para unirse a la clase se encuentra en la sección <span>"Trabajo en Clase"</span>. Aquí encontrarás, además todos los contenidos y las clases grabadas que tu profesor publique.</p>
+<img alt="Captura de pantalla del tablón" loading="lazy" src="guiajitsi/trabajo-en-clase.png"/>
+</div>
+<div>
+<span>Paso 9</span>
+<h2>Buscar el link de la reunión Meet</h2>
+<p>Busca la publicación "UNIRSE A LA CLASE" y haz click en ella para desplegarla. Verás un enlace que empieza por <strong>https://meet.jit.si/...</strong>. <br/>Cuando sea el día y la hora de iniciar, haz clic directamente sobre él para ingresar a la clase en vivo!</p>
+<p><span>IMPORTANTE 👉</span> Usaremos el mismo link todas las semanas! Lo vas a encontrar siempre en el mismo lugar!</p>
+<img alt="Captura de pantalla link de Jitsi" loading="lazy" src="guiajitsi/enlace.png"/>
+</div>
+<div>
+<span>Paso 10</span>
+<h2>Habilitar Micrófono y Cámara</h2>
+<p>Al abrirse Jitsi, tu navegador te preguntará si permites usar la cámara. Haz clic en <strong>"Permitir"</strong> para poder participar en la clase.</p>
+<img alt="Captura de pantalla permisos navegador" loading="lazy" src="guiajitsi/permiso.png"/>
+</div>
+<div>
+<span>Paso 11</span>
+<h2>Escribir nuestro Nombre y Apellido.</h2>
+<p>Escribe tu nombre y apellido en el recuadro para que el profesor te identifique. Finalmente, presiona el botón azul <strong>"Entrar a la Reunión" (Join Meeting)</strong>.</p>
+<img alt="Captura de pantalla botón entrar Jitsi" loading="lazy" src="guiajitsi/nombre.png"/>
+</div>
+<div>
+<span>Listo</span>
+<h2>A esperar que empiece!</h2>
+<p>Ahora debemos esperar que sea la hora. Cuando el profe se conecte, la reunión comenzará automáticamente. <br/><span>NO PULSAR</span> "SOY EL ANFITRIÓN" ya que esto nos llevará a otra pantalla y podría expulsarnos de la sala!</p>
+<img alt="Captura de pantalla botón entrar Jitsi" loading="lazy" src="guiajitsi/esperar.png"/>
+</div>
+</article></main>
+<footer id="contacto"><div class="wrap"><div class="contact">
+<div><h2>¿Te ayudamos a elegir?</h2><p>Contanos qué te gustaría aprender y te orientamos.</p></div>
+<a class="btn" href="https://wa.me/5493404564631?text=%C2%A1Hola!%20Quisiera%20informaci%C3%B3n%20sobre%20los%20cursos%20de%20Cerebros%20Creativos.">Hablar por WhatsApp <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+</div><div class="foot"><a class="logo" href="/"><img src="/cc-favicon.png" width="38" height="38" alt="">Cerebros Creativos</a><a href="mailto:contacto@cerebroscreativos.org">contacto@cerebroscreativos.org</a>
+<a href="tel:+5493404564631">+54 9 3404 56 4631</a>
+<a href="https://www.instagram.com/cerebroscreativosorg/">Instagram <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<a href="https://www.facebook.com/cerebroscreativosorg">Facebook <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+<div class="legal"><span>© Cerebros Creativos · Gálvez, Santa Fe, Argentina</span><a href="/privacy-policy.html">Privacidad</a><a href="/terms-of-use.html">Términos de uso</a><button id="privacy">Cookies</button></div></div></footer>
+<dialog id="cookies"><h2>Cookies opcionales</h2><p>Podés permitir el píxel de Meta para medir nuestras campañas en la web pública. El portal de autogestión está separado.</p><a href="/privacy-policy.html">Leer la política de privacidad</a><form method="dialog"><button value="no" class="btn outline">Rechazar</button><button value="yes" class="btn">Permitir</button></form></dialog>
+</body></html>

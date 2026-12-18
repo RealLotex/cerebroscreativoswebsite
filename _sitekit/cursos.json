@@ -1,0 +1,891 @@
+{
+  "kids": {
+    "title": "Transformamos el tiempo de pantalla en tiempo creativo",
+    "intro": "Clases online en vivo para aprender programación, videojuegos, arte digital, robótica y creación de contenidos mediante proyectos concretos y acompañamiento docente.",
+    "requirements": [
+      "Cámara y Micrófono: Esenciales. No solo para escuchar, sino para participar, preguntar y colaborar.",
+      "PC o Tablet: Un dispositivo con menos de 5 años de antigüedad (o PC Gamer si es más antigua).",
+      "Cuenta de Google: La necesitaremos para compartir archivos y acceder a recursos de la cursada."
+    ]
+  },
+  "jr": {
+    "title": "Aprendé programación, diseño e IA creando proyectos",
+    "intro": "Cursos online de programación, diseño, inteligencia artificial, marketing y creación digital. Cada trayecto trabaja con herramientas concretas y proyectos que podés mostrar.",
+    "requirements": [
+      "Cámara y Micrófono: Recomendados para clases síncronas. Opcional para modalidad autoaprendizaje.",
+      "Computadora o Tablet: Cualquier dispositivo moderno con conexión a internet estable.",
+      "Conexión a Internet: Banda ancha recomendada para clases en vivo sin interrupciones."
+    ]
+  },
+  "studio": {
+    "title": "Actualizá habilidades digitales aplicables a tu trabajo",
+    "intro": "Formaciones online en inteligencia artificial, UX/UI, marketing, datos, desarrollo web y producción de contenidos, con práctica orientada a situaciones de trabajo reales.",
+    "requirements": [
+      "Cámara y Micrófono: Recomendados para participación activa en sesiones síncronas. No obligatorio para modalidad autoaprendizaje.",
+      "Computadora o Tablet: Cualquier dispositivo moderno con acceso a internet confiable.",
+      "Conexión a Internet: Banda ancha recomendada para streaming de calidad sin interrupciones."
+    ],
+    "tracks": [
+      [
+        "Inteligencia Artificial Aplicada",
+        "Dominá ChatGPT, Gemini y herramientas IA para optimizar tu productividad y tomar decisiones estratégicas."
+      ],
+      [
+        "Diseño UX/UI Profesional",
+        "Creá interfaces intuitivas y atractivas. Aprendé metodologías de diseño centrado en usuario."
+      ],
+      [
+        "Marketing Digital & SEO",
+        "Estrategias de posicionamiento, publicidad digital y análisis de datos para crecer tu presencia online."
+      ],
+      [
+        "Producción de Video Profesional",
+        "Edición avanzada, motion graphics y storytelling visual para redes sociales y contenido corporativo."
+      ],
+      [
+        "Data Analytics & Business Intelligence",
+        "Análisis de datos, visualización y herramientas BI para tomar decisiones basadas en información."
+      ],
+      [
+        "Desarrollo Web Full Stack",
+        "Frontend y backend modernos. Construí aplicaciones web escalables y profesionales."
+      ],
+      [
+        "Copywriting & Comunicación Digital",
+        "Escribe textos persuasivos que vendan. Dominá la comunicación en redes y email marketing."
+      ],
+      [
+        "Gestión de Proyectos Ágiles",
+        "Scrum, Kanban y metodologías ágiles para liderar proyectos complejos de forma eficiente."
+      ],
+      [
+        "E-commerce & Monetización",
+        "Creá y escala tu propio negocio digital. Optimiza conversiones y maximiza ingresos."
+      ],
+      [
+        "Liderazgo Digital & Transformación",
+        "Desarrollá habilidades de liderazgo para la era digital. Gestiona equipos remotos y cambio organizacional."
+      ]
+    ]
+  },
+  "programacion-de-videojuegos-10-11": {
+    "title": "Diseñador y Programador de Juegos",
+    "intro": "Aprendé los fundamentos de la lógica y la programación creando tus propios videojuegos y simulaciones.",
+    "skills": [
+      [
+        "Pensamiento Lógico",
+        "Aprender a descomponer problemas complejos en pasos sencillos, esencial para cualquier tipo de programación."
+      ],
+      [
+        "Estructura y Eventos",
+        "Dominar conceptos como secuencias, bucles, condiciones y cómo hacer que los objetos reaccionen a las acciones del jugador."
+      ],
+      [
+        "Diseño Interactivo",
+        "No solo programar, sino también diseñar la experiencia de juego: niveles, personajes y reglas claras y atractivas."
+      ]
+    ],
+    "modules": [
+      [
+        "Introducción a la Programación",
+        "Los primeros pasos en la lógica de programación mediante bloques visuales.",
+        "Primeros 20 Encuentros",
+        [
+          "Secuencias y Bucles",
+          "Coordenadas (Movimiento)",
+          "Diseño de Personajes",
+          "Historias Interactivas",
+          "Scratch"
+        ],
+        "Certificado Digital 1"
+      ],
+      [
+        "Simulaciones Avanzadas",
+        "Creando mundos más complejos y desafiantes: física, puntuaciones y variables.",
+        "Siguientes 20 Encuentros",
+        [
+          "Variables Globales/Locales",
+          "Detección de Colisiones",
+          "Algoritmos de Puntuación",
+          "Clonación de Objetos",
+          "Scratch",
+          "Pixilart (Introducción)"
+        ],
+        "Certificado Digital 2"
+      ],
+      [
+        "El Universo Construct 3",
+        "Saltamos a una herramienta profesional para crear juegos 2D multiplataforma.",
+        "Etapa Final",
+        [
+          "Capas y Diseño de Nivel",
+          "Mecánicas de Plataforma",
+          "Event Sheets (Lógica de Juego)",
+          "Exportación Web",
+          "Construct 3"
+        ],
+        "Certificado Digital 3"
+      ]
+    ],
+    "requirements": [
+      "Cámara y Micrófono: Esenciales. No solo para escuchar, sino para participar, preguntar y colaborar.",
+      "PC o Tablet: Un dispositivo con menos de 5 años de antigüedad (o PC Gamer si es más antigua).",
+      "Cuenta de Google: La necesitaremos para compartir archivos y acceder a recursos de la cursada."
+    ]
+  },
+  "programacion-de-videojuegos-12-14": {
+    "title": "Desarrollo de Juegos 2D y 3D",
+    "intro": "Aprendé lógica avanzada y scripting en plataformas profesionales para crear juegos multiplataforma y entornos 3D.",
+    "skills": [
+      [
+        "Lógica de Eventos",
+        "Dominio de la programación visual por eventos, transicionando a comprender lenguajes de scripting."
+      ],
+      [
+        "Motores de Física",
+        "Implementar gravedad, colisiones reales y movimientos complejos para crear simulaciones dinámicas y creíbles."
+      ],
+      [
+        "Mundos 3D y Multiplayer",
+        "Creación de entornos tridimensionales y desarrollo de experiencias interactivas para que jueguen otros usuarios online."
+      ]
+    ],
+    "modules": [
+      [
+        "Introducción a la Programación Visual",
+        "Aprendé la lógica de desarrollo de juegos 2D con una herramienta de industria.",
+        "Primeros 20 Encuentros",
+        [
+          "Lógica de Eventos",
+          "Sprites y Animación",
+          "Variables y Puntuación",
+          "Input del Jugador",
+          "Construct 3"
+        ],
+        "Certificado Digital 1"
+      ],
+      [
+        "Simulaciones y Sistemas de Física",
+        "Desarrollando juegos más complejos que reaccionan de manera realista al entorno.",
+        "Siguientes 20 Encuentros",
+        [
+          "Motores de Física",
+          "Movimiento de Plataforma Avanzado",
+          "Sistemas de Partículas (Efectos)",
+          "Diseño de Niveles Complejos",
+          "Construct 3"
+        ],
+        "Certificado Digital 2"
+      ],
+      [
+        "Mundos 3D y Scripting con Lua",
+        "El salto al desarrollo 3D con un foco en la programación textual para mecánicas avanzadas.",
+        "Etapa Final",
+        [
+          "Programación con Lua",
+          "Diseño de Terrenos (3D)",
+          "Creación de GUIs",
+          "Mecánicas Multijugador",
+          "Roblox Studio"
+        ],
+        "Certificado Digital 3"
+      ]
+    ],
+    "requirements": [
+      "Sistema Operativo: Windows 10/11",
+      "PC Estándar: Menos de 5 años de antigüedad (salvo PC Gamer, si es más antigua).",
+      "Navegador: Google Chrome o Microsoft Edge actualizados.",
+      "Cámara y Micrófono: Para comunicarnos en los encuentros en vivo.",
+      "Cuenta de Google: La necesitaremos para ingresar al Aula Virtual (Classroom) y compartir archivos."
+    ]
+  },
+  "programacion-de-videojuegos-15": {
+    "title": "Desarrollo de Videojuegos AAA",
+    "intro": "Curso intensivo en motores de industria: dominio de C# en Unity y programación visual en Unreal Engine.",
+    "skills": [
+      [
+        "Scripting C# Avanzado",
+        "Aplicación de Programación Orientada a Objetos (OOP), patrones de diseño y clean code en Unity."
+      ],
+      [
+        "Sistemas de Ingeniería",
+        "Creación de sistemas de IA, gestión de datos, optimización de rendimiento y uso de control de versiones (Git)."
+      ],
+      [
+        "Renderizado Fotorrealista",
+        "Uso de Blueprints en Unreal Engine para iluminación de cine, materiales PBR y entornos de alta fidelidad."
+      ]
+    ],
+    "modules": [
+      [
+        "Fundamentos de C# y Desarrollo 2D",
+        "Dominio de la sintaxis C# y los sistemas esenciales de un juego 2D profesional.",
+        "Primeros 20 Encuentros",
+        [
+          "Programación Orientada a Objetos (OOP)",
+          "Unity Input System",
+          "Cinemática y Cámaras",
+          "Gestión de Escenas",
+          "Unity (C#)"
+        ],
+        "Certificado Unity 2D"
+      ],
+      [
+        "Ingeniería 3D y Sistemas de Juego",
+        "El salto al desarrollo 3D, dominando la física y la arquitectura de un proyecto grande.",
+        "Siguientes 20 Encuentros",
+        [
+          "**Físicas** 3D Avanzadas",
+          "Raycasting y Detección",
+          "Gestión de UI Dinámica",
+          "Diseño de Game Loops",
+          "Unity (C#)"
+        ],
+        "Certificado Unity 3D I"
+      ],
+      [
+        "Lógica Avanzada, IA y Optimización",
+        "Integración de inteligencia artificial, control de calidad y herramientas de trabajo en equipo.",
+        "Siguientes 20 Encuentros",
+        [
+          "IA (Finite State Machines)",
+          "Pathfinding (A\\*)",
+          "Optimización y Debugging",
+          "Control de Versiones con Git",
+          "Unity (C#)",
+          "Git / GitHub"
+        ],
+        "Certificado Unity 3D II"
+      ],
+      [
+        "Unreal Engine y Renderizado Fotorrealista",
+        "El motor de la industria: fotorrealismo, iluminación cinematográfica y Blueprints.",
+        "Etapa Final",
+        [
+          "Blueprints (Programación Visual)",
+          "Iluminación Avanzada y Lumen",
+          "Materiales PBR y **Fotorrealismo**",
+          "Empaquetado y Distribución",
+          "Unreal Engine"
+        ],
+        "Certificado Unreal Engine"
+      ]
+    ],
+    "requirements": [
+      "Sistema Operativo: Windows 10/11",
+      "PC Estándar: Menos de 5 años de antigüedad (salvo PC Gamer, si es más antigua).",
+      "Navegador: Google Chrome o Microsoft Edge actualizados.",
+      "Cámara y Micrófono: Para comunicarnos en los encuentros en vivo.",
+      "Cuenta de Google: La necesitaremos para ingresar al Aula Virtual (Classroom) y compartir archivos."
+    ]
+  },
+  "programacion-en-roblox": {
+    "title": "Master en Roblox Game Development",
+    "intro": "Dominá el lenguaje Lua para crear experiencias 3D complejas, sistemas multijugador y sistemas de monetización en la plataforma Roblox.",
+    "skills": [
+      [
+        "Programación Estructurada",
+        "Dominio de Lua, el lenguaje de scripting de Roblox, para manejar lógica compleja, funciones y estructuras de datos."
+      ],
+      [
+        "Networking y Seguridad",
+        "Aprender a gestionar la comunicación cliente-servidor, esencial para juegos multijugador, y evitar exploits básicos."
+      ],
+      [
+        "Sistemas de Monetización",
+        "Implementar Game Passes y Productos de Desarrollador, entendiendo la economía básica de un juego online."
+      ]
+    ],
+    "modules": [
+      [
+        "Introducción a la Programación con Lua",
+        "Dominio del lenguaje de scripting Lua y del entorno de desarrollo de Roblox Studio.",
+        "Primeros 20 Encuentros",
+        [
+          "Fundamentos de Lua",
+          "Manejo de Variables y Tablas",
+          "Eventos del Motor",
+          "Diseño de Terrenos y Partes",
+          "Roblox Studio"
+        ],
+        "Certificado Digital 1"
+      ],
+      [
+        "Simulación y Sistemas Avanzados",
+        "Creación de sistemas dinámicos, interfaces de usuario profesionales y la gestión de datos.",
+        "Siguientes 20 Encuentros",
+        [
+          "Física Aplicada y Gravedad",
+          "Diseño y Scripting de GUIs",
+          "Almacenamiento de Datos (DataStore)",
+          "Creación de Herramientas (Tools)",
+          "Roblox Studio"
+        ],
+        "Certificado Digital 2"
+      ],
+      [
+        "Creación de Experiencias Multijugador",
+        "El módulo profesional: construye juegos que funcionen para miles de usuarios y aprende a monetizarlos.",
+        "Etapa Final",
+        [
+          "Comunicación Cliente/Servidor",
+          "Remotes (RemoteEvent/Function)",
+          "Monetización (Game Passes)",
+          "Conceptos de Seguridad",
+          "Roblox Studio"
+        ],
+        "Certificado Digital 3"
+      ]
+    ],
+    "requirements": [
+      "Sistema Operativo: Windows 10/11",
+      "PC Estándar: Menos de 5 años de antigüedad (salvo PC Gamer, si es más antigua).",
+      "Navegador: Google Chrome o Microsoft Edge actualizados.",
+      "Cámara y Micrófono: Para comunicarnos en los encuentros en vivo.",
+      "Cuenta de Google: La necesitaremos para ingresar al Aula Virtual (Classroom) y compartir archivos."
+    ]
+  },
+  "pequenos-programadores": {
+    "title": "Pequeños Programadores",
+    "intro": "Una aventura para que los más pequeños aprendan a dar vida a sus ideas programando sus propios juegos y cuentos.",
+    "skills": [
+      [
+        "Pensamiento Lógico",
+        "Aprenderemos a ordenar piezas para que nuestros personajes se muevan y reaccionen como queremos."
+      ],
+      [
+        "Diseño Creativo",
+        "Crearemos nuestros propios fondos y personajes, dándoles colores y estilos únicos."
+      ],
+      [
+        "Narrativa Digital",
+        "Contaremos historias con sonidos, diálogos y animaciones grabadas por nosotros mismos."
+      ],
+      [
+        "Cuidado Digital",
+        "Uso responsable de la tecnología y protección de nuestra privacidad desde los primeros pasos."
+      ]
+    ],
+    "modules": [
+      [
+        "Primeros Bloques",
+        "Descubrimos el mundo de la programación dándole vida a nuestro primer personaje.",
+        "Primeros 20 Encuentros",
+        [
+          "Movimientos",
+          "Fondos Mágicos",
+          "Cambios de Tamaño",
+          "Secuencias Simples",
+          "ScratchJr"
+        ],
+        "Explorador Digital"
+      ],
+      [
+        "Historias Vivas",
+        "Hacemos que los personajes hablen, se toquen y reaccionen entre sí.",
+        "Siguientes 20 Encuentros",
+        [
+          "Grabar Sonidos",
+          "Enviar Mensajes",
+          "Bucles (Repetir)",
+          "Interacción"
+        ],
+        "Narrador de Aventuras"
+      ],
+      [
+        "Mi Gran Proyecto",
+        "Unimos todo lo aprendido para crear un juego o cuento completo.",
+        "Etapa Final",
+        [
+          "Creación de Escenas",
+          "Lógica de Juego",
+          "Animación Pro",
+          "Exposición Final"
+        ],
+        "Pequeño Creador Pro"
+      ]
+    ],
+    "requirements": [
+      "Cámara y Micrófono: Esenciales. No solo para escuchar, sino para participar, preguntar y colaborar.",
+      "PC o Tablet: Un dispositivo con menos de 5 años de antigüedad (o PC Gamer si es más antigua).",
+      "Cuenta de Google: La necesitaremos para compartir archivos y acceder a recursos de la cursada."
+    ]
+  },
+  "produccion-musical": {
+    "title": "Productor Musical y Diseñador Sonoro",
+    "intro": "Curso intensivo en el Digital Audio Workstation (DAW) Reaper para grabar, componer, mezclar y masterizar música original.",
+    "skills": [
+      [
+        "Grabación y Edición",
+        "Dominio de la Teoría del Sonido, técnicas de microfonía básica, captura de audio y edición no-destructiva en el DAW."
+      ],
+      [
+        "Mezcla (Mixing)",
+        "Uso profesional de Ecualización (EQ), Compresión, Reverb, Delay y Automatización para balancear pistas."
+      ],
+      [
+        "Masterización y Distribución",
+        "Preparación final de la música (`Mastering`) para cumplir con los estándares de volumen y calidad de las plataformas digitales."
+      ]
+    ],
+    "modules": [
+      [
+        "Fundamentos del Sonido y Grabación Digital",
+        "Dominio de la interfaz del DAW y técnicas esenciales de captura y edición de audio.",
+        "Primeros 20 Encuentros",
+        [
+          "Teoría y Acústica Básica",
+          "Interfaz y Flujo de Trabajo en Reaper",
+          "Grabación y Edición de Pistas de Audio",
+          "Ruteo de Señal y Buses",
+          "Reaper"
+        ],
+        "Certificado Producción I"
+      ],
+      [
+        "Composición, MIDI y Mezcla Esencial",
+        "Aprendé a componer música digitalmente y a darle coherencia con las primeras herramientas de mezcla.",
+        "Siguientes 20 Encuentros",
+        [
+          "Programación MIDI y Baterías",
+          "Uso de Instrumentos Virtuales (VSTi)",
+          "Ecualización (EQ)",
+          "Compresión y Gate",
+          "Creación de Arreglos Musicales",
+          "Reaper",
+          "Plugins VSTi y VST (gratuitos)"
+        ],
+        "Certificado Producción II"
+      ],
+      [
+        "Automatización, Mastering y Proyecto Final",
+        "La etapa final para darle brillo, movimiento y volumen profesional a tus producciones.",
+        "Etapa Final",
+        [
+          "Automatización Avanzada (Volumen, Pan, FX)",
+          "Diseño Sonoro y Síntesis Básica",
+          "Técnicas de Masterización para Plataformas",
+          "Exportación y Distribución de Audio",
+          "Reaper",
+          "Plugins VST (gratuitos)"
+        ],
+        "Certificado Producción Final"
+      ]
+    ],
+    "requirements": [
+      "Sistema Operativo: Windows 10/11",
+      "PC Estándar: Menos de 5 años de antigüedad (salvo PC Gamer, si es más antigua).",
+      "Navegador: Google Chrome o Microsoft Edge actualizados.",
+      "Auriculares y Micrófono: Auriculares grandes, para escuchar la mezcla correctamente y comunicarnos en los encuentros en vivo",
+      "Cuenta de Google: La necesitaremos para ingresar al Aula Virtual (Classroom) y compartir archivos."
+    ]
+  },
+  "arte-digital": {
+    "title": "Artista e Ilustrador Digital",
+    "intro": "Aprendé las técnicas esenciales de dibujo tradicional y digital, ilustración, diseño de personajes y narrativa gráfica.",
+    "skills": [
+      [
+        "Fundamentos Artísticos",
+        "Dominio de la Teoría del Color, composición, perspectiva y la aplicación de luces y sombras (físicas)."
+      ],
+      [
+        "Técnicas Digitales Avanzadas",
+        "Manejo profesional de Krita: capas, modos de fusión, pinceles, máscaras y filtros para crear texturas."
+      ],
+      [
+        "Animación y Narrativa",
+        "Creación de pequeños proyectos de animación 2D y desarrollo de historias en formato comic o webtoon."
+      ]
+    ],
+    "modules": [
+      [
+        "Fundamentos del Dibujo y Color Digital",
+        "Aprendé las bases del arte, la herramienta digital y cómo dibujar desde cero.",
+        "Primeros 20 Encuentros",
+        [
+          "Teoría del Color",
+          "Línea y Forma",
+          "Uso de Capas y Máscaras",
+          "Personalización de Pinceles",
+          "Kleki"
+        ],
+        "Certificado Digital 1"
+      ],
+      [
+        "Ilustración Intermedia y Composición",
+        "Desarrollá ilustraciones complejas utilizando perspectiva, composición y el manejo de físicas de luz.",
+        "Siguientes 20 Encuentros",
+        [
+          "Perspectiva (1 y 2 Puntos)",
+          "Anatomía Básica",
+          "Iluminación y Texturizado",
+          "Composición Avanzada",
+          "Krita"
+        ],
+        "Certificado Digital 2"
+      ],
+      [
+        "Diseño de Personajes y Narrativa Gráfica",
+        "Creá tus propios personajes con intención, dales movimiento y cuénta historias completas.",
+        "Etapa Final",
+        [
+          "Diseño de Personajes (Character Design)",
+          "Principios de Animación 2D",
+          "Creación de Paneles para Comic",
+          "Storytelling Visual",
+          "Krita"
+        ],
+        "Certificado Digital 3"
+      ]
+    ],
+    "requirements": [
+      "Cámara y Micrófono: Esenciales. No solo para escuchar, sino para participar, preguntar y colaborar.",
+      "PC o Tablet: Un dispositivo con menos de 5 años de antigüedad (o PC Gamer si es más antigua).",
+      "Cuenta de Google: La necesitaremos para compartir archivos y acceder a recursos de la cursada."
+    ]
+  },
+  "electronica-robotica": {
+    "title": "Electrónica y Robótica",
+    "intro": "Una aventura para descubrir cómo funcionan las cosas, creando circuitos y dando vida a tus propios robots desde cero.",
+    "skills": [
+      [
+        "Circuitos Eléctricos",
+        "Aprenderemos cómo viaja la energía para encender luces, motores y sonidos de forma segura."
+      ],
+      [
+        "Cerebros Robóticos",
+        "Descubriremos los microcontroladores y cómo programarlos para que nuestro robot tome decisiones."
+      ],
+      [
+        "Sensores y Acción",
+        "Haremos que nuestros inventos \"vean\" la distancia o \"sientan\" la luz usando sensores inteligentes."
+      ],
+      [
+        "Construcción Maker",
+        "Fomentamos el ingenio usando materiales reciclados y componentes reales para armar estructuras."
+      ]
+    ],
+    "modules": [
+      [
+        "Energía y Luz",
+        "Entendemos la electricidad básica creando circuitos con LEDs, interruptores y pilas.",
+        "Primeras 20 clases",
+        [
+          "Polaridad",
+          "Resistencias",
+          "Circuitos Simples",
+          "Tinkercad",
+          "Kit de Inicio"
+        ],
+        "Dominio de la Energía"
+      ],
+      [
+        "Sensores y Automatismo",
+        "Hacemos que nuestros circuitos reaccionen al entorno: luz, tacto y sonido.",
+        "Siguientes 20 clases",
+        [
+          "Fotocélulas",
+          "Buzzers",
+          "Motores",
+          "Tinkercad",
+          "Kit Intermedio"
+        ],
+        "Maestro de Sensores"
+      ],
+      [
+        "Creación del Robot",
+        "Construimos un prototipo robótico que cumpla una misión específica.",
+        "Últimas 20 Clases",
+        [
+          "Programación de Bloques",
+          "Ensamblaje Maker",
+          "Solución de Problemas",
+          "Entorno de programación Arduino",
+          "Kit Arduino"
+        ],
+        "Maker Pro"
+      ]
+    ],
+    "requirements": [
+      "Cámara y Micrófono: Esenciales. No solo para escuchar, sino para participar, preguntar y colaborar.",
+      "PC o Tablet: Un dispositivo con menos de 5 años de antigüedad (o PC Gamer si es más antigua).",
+      "Kit de Componentes: Te asesoramos sobre qué elementos básicos comprar para las prácticas físicas."
+    ]
+  },
+  "creador-de-contenidos": {
+    "title": "De Espectador a Creador en Redes Sociales",
+    "intro": "Una formación diseñada para jóvenes que quieren dominar la creación de contenido, la edición y el manejo de sus propios canales.",
+    "skills": [
+      [
+        "Edición Viral",
+        "Dominio de cortes, efectos, transiciones y textos animados para que tus videos no pasen desapercibles."
+      ],
+      [
+        "Gestión de Canales",
+        "Aprenderemos a configurar YouTube y TikTok para que se vean profesionales y atraigan suscriptores."
+      ],
+      [
+        "Guion y Narrativa",
+        "No solo grabamos; contamos historias. Aprenderemos cómo organizar ideas antes de apretar \"Rec\"."
+      ],
+      [
+        "Cuidado Digital",
+        "Uso responsable de la tecnología y protección de nuestra privacidad digital en todas las plataformas."
+      ]
+    ],
+    "modules": [
+      [
+        "El Arte de CapCut",
+        "Convertimos ideas simples en videos increíbles con edición de ritmo rápido.",
+        "Primeros 20 Encuentros",
+        [
+          "Cortes y Montaje",
+          "Subtítulos Dinámicos",
+          "Efectos de Sonido",
+          "Uso de Pantalla Verde",
+          "CapCut Desktop"
+        ],
+        "Certificado Digital de Edición"
+      ],
+      [
+        "Dominio de TikTok",
+        "Aprendemos a usar las tendencias y las estadísticas a nuestro favor.",
+        "Siguientes 20 Encuentros",
+        [
+          "Análisis de Tendencias",
+          "Gestión de Audiencia",
+          "Uso de Audios",
+          "TikTok Studio Pro",
+          "TikTok Studio"
+        ],
+        "Certificado en Estrategia TikTok"
+      ],
+      [
+        "YouTube Studio",
+        "El paso final para tener un canal de contenido de larga duración.",
+        "Etapa Final",
+        [
+          "Diseño de Miniaturas",
+          "Títulos Llamativos",
+          "Organización de Canal",
+          "Gestión de Comunidad",
+          "YouTube Studio"
+        ],
+        "Certificado YouTube Specialist"
+      ]
+    ],
+    "requirements": [
+      "Sistema Operativo: Windows 10/11",
+      "PC Estándar: Menos de 5 años de antigüedad (salvo PC Gamer, si es más antigua).",
+      "Navegador: Google Chrome o Microsoft Edge actualizados.",
+      "Cámara y Micrófono: Para comunicarnos en los encuentros en vivo.",
+      "Cuenta de Google: Necesaria para el Aula Virtual y tu canal de YouTube."
+    ]
+  },
+  "modelado-y-animacion-3d": {
+    "title": "Modelado y Animación 3D",
+    "intro": "Aprendé a crear objetos 3D, darles vida con rigging y animación, y presentarlos en videos animados con la suite profesional Blender.",
+    "skills": [
+      [
+        "Modelado y Texturizado",
+        "Creación de modelos de alta calidad para personajes, productos y escenarios, utilizando texturas PBR y UV mapping."
+      ],
+      [
+        "Rigging y Animación",
+        "Dominio del rigging (esqueletos) y los principios de la animación para dar movimientos creíbles a los objetos."
+      ],
+      [
+        "Producción Cinematográfica",
+        "Iluminación de cine, renderizado de escenas y edición para producir comerciales y cortos animados listos para compartir."
+      ]
+    ],
+    "modules": [
+      [
+        "Modelado de Personajes 3D y Rigging",
+        "Aprendé a crear modelos de personajes listos para moverse.",
+        "Primeros 20 Encuentros",
+        [
+          "Modelado por Vértices",
+          "Diseño de Personajes",
+          "UV Mapping y Texturizado",
+          "Rigging (Creación de Esqueletos)",
+          "Blender"
+        ],
+        "Certificado 3D Básico"
+      ],
+      [
+        "Construcción de Entornos y Materiales PBR",
+        "Creá escenas complejas, desde paisajes hasta ciudades, con texturas realistas.",
+        "Siguientes 20 Encuentros",
+        [
+          "Modelado de Entornos Orgánicos (Terreno, Árboles)",
+          "Modelado de Entornos Inorgánicos (Arquitectura, Props)",
+          "Nodos de Materiales (Shader Editor)",
+          "Escultura Básica",
+          "Blender",
+          "Krita / GIMP"
+        ],
+        "Certificado 3D Intermedio"
+      ],
+      [
+        "Producción Cinematográfica y Cortos Animados",
+        "Lleva los personajes y entornos a la vida con animación avanzada, narrativa y edición de video.",
+        "Etapa Final",
+        [
+          "Principios de Animación Avanzada",
+          "Cámara y Composición de Escenas",
+          "Renderizado de Cortos Animados (Cycles/Eevee)",
+          "Edición y Post-Producción",
+          "Blender",
+          "DaVinci Resolve"
+        ],
+        "Certificado 3D Profesional"
+      ]
+    ],
+    "requirements": [
+      "Sistema Operativo: Windows 10/11",
+      "PC Estándar: Menos de 5 años de antigüedad (salvo PC Gamer, si es más antigua).",
+      "Navegador: Google Chrome o Microsoft Edge actualizados.",
+      "Cámara y Micrófono: Para comunicarnos en los encuentros en vivo.",
+      "Cuenta de Google: La necesitaremos para ingresar al Aula Virtual (Classroom) y compartir archivos."
+    ]
+  },
+  "contenidos-y-marketing": {
+    "title": "De Espectador a Productor Digital",
+    "intro": "Planificá contenidos para redes, diseñá una estrategia de marketing y editá tus propios videos.",
+    "skills": [
+      [
+        "Creación de Contenido",
+        "Aprenderemos diseño de guiones, edición básica y optimización de piezas visuales para destacar en redes."
+      ],
+      [
+        "Estrategia de Difusión",
+        "Entenderemos métricas y KPIs. Sabremos crear embudos de venta y campañas que funcionan, no solo \"likes\"."
+      ],
+      [
+        "Narrativa de Cine",
+        "No solo editamos; contamos historias. Dominaremos iluminación, color grading y postproducción avanzada."
+      ]
+    ],
+    "modules": [
+      [
+        "Creación de Contenidos",
+        "Dejamos de sólo consumir para empezar a crear.",
+        "Primeros 20 Encuentros",
+        [
+          "Diseño de Guiones",
+          "Edición Básica",
+          "Iluminación",
+          "Optimización Redes",
+          "Canva",
+          "CapCut"
+        ],
+        "Certificado Digital 1"
+      ],
+      [
+        "Marketing Digital",
+        "No sirve crear si nadie lo ve. Aprendemos a llegar a la audiencia correcta.",
+        "Siguientes 20 Encuentros",
+        [
+          "Buyer Persona",
+          "Embudos Simples",
+          "Copywriting",
+          "Métricas & KPIs",
+          "Meta Business Suite",
+          "YouTube Studio",
+          "Buffer"
+        ],
+        "Certificado Digital 2"
+      ],
+      [
+        "Edición Profesional",
+        "El salto de calidad definitivo. Calidad cinematográfica y narrativa avanzada.",
+        "Etapa Final",
+        [
+          "Corrección de Color",
+          "Máscaras y VFX",
+          "Ritmo y Montaje",
+          "Narrativa Visual",
+          "DaVinci Resolve",
+          "Handbrake"
+        ],
+        "Certificado Digital 3"
+      ]
+    ],
+    "requirements": [
+      "Sistema Operativo: Windows 10/11",
+      "PC Estándar: Menos de 5 años de antigüedad (salvo PC Gamer, si es más antigua).",
+      "Navegador: Google Chrome o Microsoft Edge actualizados.",
+      "Cámara y Micrófono: Para comunicarnos en los encuentros en vivo.",
+      "Cuenta de Google: La necesitaremos para ingresar al Aula Virtual (Classroom) y compartir archivos."
+    ]
+  },
+  "lectura-critica-y-storytelling": {
+    "title": "Lectura Crítica y Taller de Narrativa",
+    "intro": "Desarrollá el pensamiento crítico a través de la literatura y la filosofía. Aprendé las técnicas de storytelling para escribir tus propias historias.",
+    "skills": [
+      [
+        "Pensamiento Crítico",
+        "Capacidad de análisis profundo, identificación de falacias lógicas y desarrollo de una postura propia fundamentada."
+      ],
+      [
+        "Taller de Escritura Creativa",
+        "Dominio de la estructura de la narrativa (trama, personajes, diálogo) para crear literatura de impacto."
+      ],
+      [
+        "Debate y Filosofía",
+        "Introducción a conceptos clave de la filosofía, utilizando el debate como herramienta para la argumentación coherente."
+      ]
+    ],
+    "modules": [
+      [
+        "Fundamentos de la Lectura Crítica y el Análisis",
+        "Desarrollo de las herramientas de pensamiento crítico para desarmar cualquier texto.",
+        "Primeros 20 Encuentros",
+        [
+          "Análisis de Argumentos y Falacias",
+          "Identificación de Intención y Sesgo",
+          "Debate y Exposición Oral",
+          "Introducción a la Filosofía",
+          "PDF Reader",
+          "Google Docs"
+        ],
+        "Certificado Lectura Crítica"
+      ],
+      [
+        "Arquitectura de la Narrativa y Estructura",
+        "El taller de lectura y escritura se enfoca en el análisis de la narrativa y la estructura de historias.",
+        "Siguientes 20 Encuentros",
+        [
+          "Construcción de Personajes y Diálogos",
+          "Estructuras de Trama (Storytelling)",
+          "Técnicas de Edición y Formato de Ebooks",
+          "Drafting y Retroalimentación de Pares",
+          "Calibre",
+          "Google Docs"
+        ],
+        "Certificado Narrativa I"
+      ],
+      [
+        "Obra Propia, Edición y Publicación",
+        "Producción de una obra completa (cuento o ensayo) y desarrollo de habilidades de autoedición.",
+        "Etapa Final",
+        [
+          "Creación de Narrativa Completa",
+          "Edición de Estilo y Corrección de Pruebas",
+          "Maquetación del Trabajo Final",
+          "Desarrollo de un Portafolio Literario",
+          "Google Docs"
+        ],
+        "Certificado Narrativa Final"
+      ]
+    ],
+    "requirements": [
+      "Sistema Operativo: Windows 10/11",
+      "PC Estándar: Menos de 5 años de antigüedad (salvo PC Gamer, si es más antigua).",
+      "Navegador: Google Chrome o Microsoft Edge actualizados.",
+      "Cámara y Micrófono: Para comunicarnos en los encuentros en vivo.",
+      "Cuenta de Google: La necesitaremos para ingresar al Aula Virtual (Classroom) y compartir archivos."
+    ]
+  }
+}
