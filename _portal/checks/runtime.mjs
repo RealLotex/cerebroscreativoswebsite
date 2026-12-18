@@ -10,7 +10,7 @@ const mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',workers:[{nam
 }))
 try{
  const db=await mf.getD1Database('DB')
- for(const f of ['schema.sql','academy.sql','security.sql','learning.sql']){
+ for(const f of ['schema.sql','academy.sql','security.sql','learning.sql','transfers.sql']){
   const commands=read(f).replace(/^--.*/mg,'').trim().split(/;\s*(?=CREATE )/)
   await db.batch(commands.map(q=>db.prepare(q)))
  }
@@ -29,7 +29,10 @@ try{
  const activate=async email=>{
    const invite='d'.repeat(32)
    await db.prepare('INSERT INTO activations VALUES (?,?,unixepoch()+500)').bind(await getUser(email),await digest(invite)).run()
-   return await api('activate','',{email,invite,code:'c'.repeat(64)})
+   assert.deepEqual(await api('invitation','',{invite}),{email})
+   const session=await api('activate','',{email,invite,code:'c'.repeat(64)})
+   await api('invitation','',{invite},410)
+   return session
  }
  const admin=await activate('a@example.test')
  const asAdmin=(p,b)=>api(p,admin,b)
@@ -58,12 +61,16 @@ try{
  assert.equal(quiz.answer,undefined)
  await api('progress',client,{enrollment,material:quiz.id,answer:'a'})
  assert.ok((await asAdmin('me')).progress[0].completed)
- await asAdmin('charge',{enrollment,concept:'Cuota',amount:'5000.50',due:'2026-12-26',instructions:'Prueba',pay_link:''})
+ await asAdmin('payment',{destination:'banco.prueba',holder:'Ejemplo',bank:'Prueba',current:'c'.repeat(64)})
+ await asAdmin('charge',{enrollment,concept:'Cuota',amount:'5000.50',due:'2026-12-26',revision:'1'})
  const id=(await api('me',client)).dues[0].id
  const pdf=Buffer.from(await api('pdf/'+me.awards[0].id,client))
  assert.ok(pdf.length>2000)
  await api('report',client,{id,reference:'pago',file:'data:application/pdf;base64,'+pdf.toString('base64')})
  assert.deepEqual(Buffer.from(await asAdmin('proof/'+id)),pdf)
+ await asAdmin('resolve',{id,state:'Pendiente',resolution:'Corrección'})
+ await api('proof/'+id,client,null,404)
+ await api('report',client,{id,reference:'',file:'data:application/pdf;base64,'+pdf.toString('base64')})
  await asAdmin('resolve',{id,state:'Pagada',resolution:'ok'})
  await api('request',client,{enrollment,kind:'Consulta',message:'Consulta horarios'})
  await asAdmin('reply',{id:(await asAdmin('me')).requests[0].id,reply:'Martes'})
@@ -71,5 +78,12 @@ try{
  await api('me',client,null,401)
  await asAdmin('access',{id:await getUser(email),action:'activar'})
  assert.equal((await db.prepare("SELECT COUNT(*) n FROM outbox WHERE event='clave' AND status='pendiente'").first()).n,1)
+ const combined={name:'Persona C',email:'c@example.test',role:'cliente',group,student:'Estudiante C'}
+ await asAdmin('person',combined)
+ await api('person',admin,combined,409)
+ const roster=(await asAdmin('me')).roster.filter(r=>r.student===combined.student)
+ assert.equal(roster.length,1)
+ assert.equal(roster[0].group_id,group)
+ assert.equal(roster[0].person,await getUser(combined.email))
  console.log('OK workerd + D1, activación, alta, curso, inscripción, agenda, asistencia, tareas, solicitud, PDF, cuota, archivo, pago, desactivar y reactivar')
 }finally{await mf.dispose()}

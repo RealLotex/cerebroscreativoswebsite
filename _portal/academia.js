@@ -29,7 +29,10 @@ function dashboard(){
     const g=data.groups.find(i=>i.id===l.group_id)
     return `<div class="line"><small>${when(l.starts)}</small><h3>${esc(g.course)}</h3><p>${esc(l.topic)}</p>${goodLink('Entrar a clase',g.room)||'<a href="https://cerebroscreativos.org/aula/">Abrir el aula →</a>'}</div>`
   }).join('')
-  const actions=admin()?`<div class="quick"><button data-jump="Personas">Dar de alta</button><button data-jump="Inscripciones">Inscribir</button><button data-jump="Certificados">Emitir certificado</button><button data-jump="Cuotas">Cargar cuota</button></div>`:''
+  const pending=data.dues?.filter(d=>d.state==='Pendiente')??[]
+  const actions=admin()?`<div class="quick"><button data-jump="Personas">Dar de alta</button><button data-jump="Inscripciones">Inscribir</button><button data-jump="Certificados">Emitir certificado</button><button data-jump="Cuotas">Cargar cuota</button></div>`:
+    staff()?'':`<div class="quick">${pending.length?'<button data-jump="Cuotas">Pagar o enviar comprobante</button>':''}
+      ${data.awards.length===1?`<a class="button" download href="/api/pdf/${esc(data.awards[0].id)}">Descargar certificado ↓</a>`:''}</div>`
   const steps=admin()&&!data.roster.length?`<article class="getting-started"><h2>Empezá tu primera comisión</h2>
     <p>Primero agregá a las familias y a los docentes en Personas. En Inscripciones, creá el grupo con su horario y asigná a cada estudiante. Después, en Clases, agendá los encuentros.</p></article>`:''
   return actions+steps+`<div class="metrics">${metrics.join('')}</div>`+
@@ -119,41 +122,74 @@ function resources(tasks){
   return create+searchRows(tasks?'Buscar tarea':'Buscar material')+`<div class="grid">${cards.join('')||'<p>No hay publicaciones todavía.</p>'}</div>`
 }
 function billing(){
-  const formCharge=admin()&&data.roster.some(e=>e.active)?box('Nueva cuota',
+  const destination=data.payment?.[0]
+  const setup=admin()?form('payment',field('destination','Alias, CBU o CVU',22,'text',destination?.destination)+
+    field('holder','Titular de la cuenta bancaria',100,'text',destination?.holder)+field('bank','Banco o billetera',70,'text',destination?.bank)+
+    '<p class="quiet">El destino se guarda en cada cuota. Si lo cambiás, las cuotas anteriores conservarán el dato original.</p>'+
+    '<label>Tu contraseña del portal<input type="password" name="current" autocomplete="current-password" required maxlength="128"></label>'+
+    '<p class="quiet">Nunca ingreses la contraseña del banco.</p>','Guardar datos de transferencia'):''
+  const settings=admin()?box('Datos para transferir',destination?
+    `<p>${esc(destination.holder)} · ${esc(destination.bank)}</p><strong>${esc(destination.destination)}</strong>${fold('Cambiar datos',setup)}`:setup):''
+  const formCharge=admin()&&destination&&data.roster.some(e=>e.active)?box('Nueva cuota',
     form('charge',choose('Estudiante','enrollment',students().filter(([id])=>data.roster.some(e=>e.id===id&&e.active)))+
       field('concept','Concepto y período',85)+field('amount','Importe en pesos argentinos, sin miles',12)+field('due','Vencimiento',10,'date')+
-      field('instructions','Indicaciones para transferir',400,'text','',true)+linkField('pay_link','Enlace de pago opcional')+
-      '<p class="quiet">Cargá al menos un medio de pago. Los datos serán visibles para el titular de la inscripción.</p>','Crear cuota')):''
+      hidden('revision',destination.revision)+`<p>Transferencia a ${esc(destination.destination)} · ${esc(destination.holder)}</p>`,'Crear cuota')):''
   const rows=data.dues.map(d=>{
     const pending=d.state==='Pendiente',review=d.state==='En revisión'
+    const [target,holder]=d.instructions.split('\n')
     const state=pending&&d.due<localDay()?'Vencida':d.state
-    const action=admin()?fold('Registrar decisión',mini('resolve',d.id,'Confirmar decisión',choose('Nuevo estado','state',[['Pagada','Confirmar pago'],...(review?[['Pendiente','Solicitar corrección']]:[]),['Anulada','Anular cuota']])+field('resolution','Detalle para la familia',200))):
-      pending?`<p class="text">${esc(d.instructions)}</p>${openLink(d.pay_link,'Ir al medio de pago')}
-      ${fold('Informar pago',mini('report',d.id,'Enviar para revisión',field('reference','Número de operación o referencia',160)+'<label>Comprobante opcional (PDF, PNG o JPG de hasta 600 KB)<input type="file" name="file" accept="image/jpeg,image/png,application/pdf"></label><p class="quiet">Ocultá datos que no hagan falta para verificar la operación.</p>'))}`:
+    const action=admin()?fold('Registrar decisión','<p>Comprobá el ingreso en tu cuenta antes de confirmar.</p>'+mini('resolve',d.id,'Confirmar decisión',choose('Nuevo estado','state',[['','Elegí una opción'],['Pagada','Confirmar pago'],...(review?[['Pendiente','Solicitar corrección']]:[]),['Anulada','Anular cuota']])+field('resolution','Detalle para la familia',200))):
+      pending?`<div class="line"><h3>1. Hacé la transferencia</h3><p>${esc(holder)}</p><strong>${esc(target)}</strong>
+      <p><button type="button" class="outline" data-copy="${esc(target)}">Copiar ${/^\d{22}$/.test(target)?'CBU o CVU':'alias'}</button></p>
+      <p class="quiet">Antes de transferir, verificá que el titular coincida.</p></div>
+      <div class="line"><h3>2. Enviá el comprobante</h3>
+      ${mini('report',d.id,'Enviar comprobante',hidden('reference','')+'<label>Elegí una foto o un PDF<input required type="file" name="file" accept="image/jpeg,image/png,application/pdf"></label><p class="quiet">PDF de hasta 600 KB o JPG o PNG de hasta 12 MB. Ocultá cualquier dato que no haga falta para verificar el pago.</p>')}</div>`:
       '<p>Recibimos tu aviso. La academia está verificando el pago.</p>'
     return `<article data-row><small>${esc(d.student)} · ${esc(d.course)}</small><h3>${esc(d.concept)} · ${money(d.cents)}</h3>
       <p>Vence el ${date(d.due)} · <strong>${state}</strong></p>
+      ${admin()?`<p class="quiet">Transferencia a ${esc(target)}</p>`:''}
       ${d.paid?'<p>Pago confirmado el '+new Date(d.paid*1000).toLocaleDateString('es-AR',{timeZone:'America/Argentina/Cordoba'})+'</p>':''}
       ${d.reference?'<p>Referencia · '+esc(d.reference)+'</p>':''}
       ${d.proof?`<a download href="/api/proof/${esc(d.id)}">Descargar comprobante ↓</a>`:''}
       ${d.resolution?`<p>${esc(d.resolution)}</p>`:''}${pending||review?action:''}</article>`
   }).join('')
   const open=data.dues.filter(d=>['Pendiente','En revisión'].includes(d.state))
-  return `<div class="grid"><section><h2>${money(open.reduce((n,d)=>n+d.cents,0))} por confirmar</h2>${searchRows('Buscar cuota')}${rows||'<p>Todavía no hay cuotas registradas.</p>'}</section>${formCharge}</div>`
+  const list=`<section><h2>${money(open.reduce((n,d)=>n+d.cents,0))} por confirmar</h2>${data.dues.length>3?searchRows('Buscar cuota'):''}${rows||'<p>Todavía no hay cuotas registradas.</p>'}</section>`
+  const controls=admin()?`<section>${formCharge}${settings}</section>`:''
+  return `<div class="grid">${destination?list+controls:controls+list}</div>`
 }
+el('section').addEventListener('click',async e=>{
+  if(!e.target.dataset.copy)return
+  try{await navigator.clipboard.writeText(e.target.dataset.copy);alertUser('Dato copiado. Verificá el titular antes de transferir.')}
+  catch{alertUser('Seleccioná y copiá manualmente el dato de la transferencia.',true)}
+})
 
 function searchRows(label){
   return `<input class="filter" type="search" placeholder="${label}" aria-label="${label}"><p class="nothing" hidden>No hay coincidencias.</p>`
 }
 function people(){
+  const immediate=data.groups.length?`<div id="joinNow"><label>Inscribir ahora en
+    <select name="group">${options([['','Elegir grupo más tarde'],...groupsList()])}</select></label>
+    <label id="newStudent" hidden>Nombre completo del estudiante<input name="student" disabled maxlength="90"></label></div>`:''
   return `<div class="grid">${box('Dar de alta',form('person',field('name','Nombre del titular adulto o colaborador',90)+field('email','Correo de acceso',254,'email')+
-    choose('Tipo de cuenta','role',[['cliente','Cliente o familiar'],['colaborador','Colaborador docente']])+
+    choose('Tipo de cuenta','role',[['cliente','Cliente o familiar'],['colaborador','Colaborador docente']])+immediate+
     '<p class="quiet">La invitación se enviará por correo. Para menores usá el correo del adulto responsable.</p>','Confirmar alta'))}
     ${box('Cuentas',searchRows('Buscar por nombre o mail')+data.people.map(p=>`<div data-row class="line"><strong>${esc(p.name)}</strong>
        <p>${esc(p.email)}${p.phone?' · '+esc(p.phone):''}</p>
        <small>${p.owner?'Administración':p.role} · ${!p.active?'Inactiva':p.ready?'Activa':'Invitación en proceso'}</small>
        ${p.owner?'':fold('Gestionar acceso',mini('access',p.id,'Confirmar cambio',choose('Acción','action',p.active?[['renovar','Invalidar clave y enviar una nueva'],['desactivar','Desactivar acceso']]:[['activar','Reactivar e invitar']])))} </div>`).join(''))}</div>`
 }
+el('section').addEventListener('change',e=>{
+  const form=e.target.form
+  if(form?.dataset.action!=='person'||!el('joinNow'))return
+  const skip=form.elements.role.value!=='cliente'
+  el('joinNow').hidden=skip
+  form.elements.group.disabled=skip
+  const show=!skip&&!!form.elements.group.value
+  el('newStudent').hidden=!show
+  form.elements.student.disabled=!show
+  form.elements.student.required=show
+})
 function groupForm(g={}){
   const teachers=data.people.filter(p=>p.active&&p.role==='colaborador').map(p=>[p.id,p.name+' · '+p.email])
   return form('group',g.id?hidden('id',g.id)+hidden('course',g.course)+groupInputs():field('course','Curso',110)+groupInputs(),g.id?'Guardar grupo':'Crear grupo')
@@ -201,6 +237,7 @@ function focusMaterial(id){
   item?.scrollIntoView({block:'center'})
 }
 const confirmAction={
+  payment:'¿Guardás este destino para las próximas transferencias? Verificá el alias o número y el titular.',
   person:'¿Confirmás el alta y la invitación al correo indicado?',
   access:'¿Confirmás el cambio de acceso? Se cerrarán las sesiones vigentes de esa persona.',
   group:'¿Guardás estos datos para el grupo?',enroll:'¿Confirmás la inscripción en el grupo elegido?',
@@ -210,8 +247,26 @@ const confirmAction={
   cancel:'¿Suspender esta clase para todo el grupo?'
 }
 async function proofFile(file){
-  if(!file?.size)return ''
-  if(file.size>614400||!['application/pdf','image/jpeg','image/png'].includes(file.type))throw Error('Usá un PDF, JPG o PNG de hasta 600 KB.')
+  if(!file?.size)throw Error('Adjuntá el comprobante de la transferencia.')
+  if(!['application/pdf','image/jpeg','image/png'].includes(file.type))throw Error('Usá un PDF, JPG o PNG.')
+  if(file.size>614400){
+    if(file.type==='application/pdf'||file.size>12*1024*1024)throw Error('El PDF admite hasta 600 KB y la imagen hasta 12 MB.')
+    const image=await createImageBitmap(file)
+    try{
+      const canvas=document.createElement('canvas')
+      const ctx=canvas.getContext('2d')
+      for(const max of [2200,1800,1450,1100]){
+        const factor=Math.min(1,max/Math.max(image.width,image.height))
+        canvas.width=Math.round(image.width*factor)
+        canvas.height=Math.round(image.height*factor)
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height)
+        ctx.drawImage(image,0,0,canvas.width,canvas.height)
+        const reduced=canvas.toDataURL('image/jpeg',.84)
+        if(reduced.startsWith('data:image/jpeg;base64,')&&reduced.length<=819223)return reduced
+      }
+      throw Error('La imagen todavía es muy grande. Recortá solo el comprobante y volvé a intentar.')
+    }finally{image.close()}
+  }
   return new Promise((resolve,reject)=>{
     const reader=new FileReader()
     reader.onload=()=>resolve(reader.result)
@@ -229,28 +284,93 @@ async function passwordKey(email,password){
 }
 function loginMode(mode){
   const form=el('enter')
-  const activating=mode==='activate',recover=mode==='recover'
+  const activating=mode==='activate',recover=mode==='recover',login=mode==='login'
+  const messageOnly=mode==='sent'||mode==='expired'
+  if(!activating)invitation=''
   form.dataset.action=mode
   form.action='/api/'+mode
-  form.querySelector('h1').textContent=activating?'Creá tu contraseña':recover?'Recuperar acceso':'Acceder'
-  el('hint').textContent=activating?'Usá el código que recibiste por correo. Elegí una contraseña de al menos 12 caracteres.':recover?'Ingresá el correo de tu cuenta. Los códigos salen con los avisos de la academia, aproximadamente cada dos horas entre las 7 y las 23 h de Argentina.':'Ingresá con el correo que registraste en la academia.'
-  el('passRow').hidden=recover
-  el('passRow').querySelector('span').textContent=activating?'Nueva contraseña':'Contraseña'
-  form.elements.code.disabled=recover
-  form.elements.code.autocomplete=activating?'new-password':'current-password'
-  form.elements.code.value=''
-  for(const field of ['invite','repeat']){
-    form.elements[field].value=''
-    el(field+'Row').hidden=!activating
-    form.elements[field].disabled=!activating
-    form.elements[field].required=activating
+  const titles={login:'Acceder',activate:'Creá tu contraseña',recover:'Recuperá el acceso',sent:'Revisá tu correo',expired:'Este enlace ya no sirve'}
+  const hints={
+    login:'Ingresá con el correo que registraste en la academia.',
+    activate:'Usá 12 caracteres o más. Puede ser una frase fácil de recordar.',
+    recover:'Escribí tu correo y te enviaremos un botón para crear una contraseña nueva.',
+    sent:'Si tenés una cuenta, te va a llegar un mail de Cerebros Creativos. Tocá el botón del mensaje para entrar. Los envíos salen cada dos horas, de 7 a 23 h de Argentina. Revisá también el correo no deseado.',
+    expired:'El enlace venció o ya se usó. Si ya creaste tu contraseña, ingresá con ella. También podés pedir un enlace nuevo.'
   }
-  form.querySelector('[type=submit]').textContent=activating?'Guardar y entrar →':recover?'Solicitar código':'Entrar al portal →'
-  for(const btn of form.querySelectorAll('[data-mode]'))btn.hidden=btn.dataset.mode===mode
+  form.querySelector('h1').textContent=titles[mode]
+  el('hint').textContent=hints[mode]
+  el('mailRow').hidden=messageOnly
+  form.elements.email.disabled=messageOnly
+  form.elements.email.readOnly=activating
+  el('passRow').hidden=recover||messageOnly
+  el('passwordLabel').textContent=activating?'Nueva contraseña':'Contraseña'
+  form.elements.code.disabled=recover||messageOnly
+  form.elements.code.autocomplete=activating?'new-password':'current-password'
+  form.elements.code.type='password'
+  form.elements.code.placeholder=activating?'12 caracteres o más':'Tu contraseña'
+  form.elements.code.value=''
+  el('see').textContent='Mostrar'
+  el('see').setAttribute('aria-pressed','false')
+  const submit=form.querySelector('[type=submit]')
+  submit.hidden=messageOnly
+  submit.textContent=activating?'Guardar y entrar →':recover?'Enviarme el enlace':'Entrar al portal →'
+  const forgot=form.querySelector('[data-mode=recover]')
+  forgot.hidden=recover||activating||mode==='sent'
+  forgot.textContent=login?'Olvidé mi contraseña o necesito un enlace':'Pedir otro enlace'
+  const back=form.querySelector('[data-mode=login]')
+  back.hidden=login
+  back.textContent=messageOnly?'Entrar con mi contraseña':'Ya tengo contraseña'
   alertUser('')
 }
-for(const btn of el('enter').querySelectorAll('[data-mode]'))btn.onclick=()=>loginMode(btn.dataset.mode)
-if(location.hash==='#activar')loginMode('activate')
+el('see').onclick=()=>{
+  const show=el('password').type==='password'
+  el('password').type=show?'text':'password'
+  el('see').textContent=show?'Ocultar':'Mostrar'
+  el('see').setAttribute('aria-pressed',String(show))
+}
+for(const btn of el('enter').querySelectorAll('[data-mode]'))btn.onclick=()=>{
+  loginMode(btn.dataset.mode)
+  if(btn.dataset.mode==='recover')el('enter').elements.email.focus()
+}
+const sections={cuotas:'Cuotas',certificados:'Certificados',clases:'Clases',tareas:'Tareas',materiales:'Materiales',solicitudes:'Solicitudes'}
+const openingLink=location.hash.startsWith('#acceso=')||location.hash==='#activar'
+async function openMailLink(){
+  if(!location.hash)return
+  const params=new URLSearchParams(location.hash.slice(1))
+  const fromOldMail=location.hash==='#activar'
+  const code=params.get('acceso')
+  const page=params.get('ir')
+  history.replaceState(null,'',location.pathname)
+  targetTab=Object.hasOwn(sections,page)?sections[page]:''
+  if(code===null&&!fromOldMail){
+    if(data&&targetTab){tab=targetTab;targetTab='';render()}
+    return
+  }
+  const request=++generation
+  reset()
+  if(!/^[0-9a-f]{32}$/.test(code||'')){loginMode('expired');return}
+  el('login').hidden=true
+  alertUser('Abriendo tu acceso…')
+  try{
+    const account=await call('invitation',{invite:code})
+    if(request!==generation)return
+    invitation=code
+    loginMode('activate')
+    el('enter').elements.email.value=account.email
+    el('login').hidden=false
+    el('password').focus({preventScroll:true})
+  }catch(err){
+    if(request!==generation)return
+    el('login').hidden=false
+    if(err.status===410||err.status===400)loginMode('expired')
+    else{
+      loginMode('login')
+      alertUser(err.status===429?err.message:'No pudimos abrir el enlace. Revisá tu conexión y volvé a tocar el botón del mail.',true)
+    }
+  }
+}
+window.addEventListener('hashchange',openMailLink)
+openMailLink()
 
 const isUpcoming=l=>l.state==='programada' && Date.parse(l.starts+'-03:00')>Date.now()
 function calendarText(){

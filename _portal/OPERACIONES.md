@@ -30,7 +30,7 @@ SELECT id FROM people WHERE id=? AND email=? AND role='colaborador' AND active=1
 AND NOT EXISTS (SELECT 1 FROM owners) RETURNING person;
 ```
 
-Comprobar el resultado con una consulta acotada a esa persona. Si ya había otra cuenta o el resultado fue incierto, revisar la coincidencia y la cola antes de repetir cualquier acción. El titular crea su contraseña personalmente con el código del correo. Nunca compartir el código en el chat.
+Comprobar el resultado con una consulta acotada a esa persona. Si ya había otra cuenta o el resultado fue incierto, revisar la coincidencia y la cola antes de repetir cualquier acción. El titular toca el botón del correo, elige su contraseña y entra. El enlace es personal. Nunca compartirlo en el chat.
 
 ## Operaciones posteriores con Codex
 
@@ -51,9 +51,9 @@ Para un alta e inscripción, comprobar cada resultado por separado. Si el alta y
 
 ## Correo
 
-Los disparadores de D1 registran los eventos en `outbox`. La automatización **Avisos de Cerebros Creativos** procesa hasta 25 destinatarios por ejecución. Está programada aproximadamente cada dos horas entre las 7 y las 23 de Argentina. Los recordatorios incluyen las próximas clases y las cuotas pendientes con vencimiento al día siguiente. Los códigos de acceso se generan al procesar el aviso. Son de un solo uso y vencen a las 48 horas. Fuera del horario de envíos puede haber una espera hasta la mañana siguiente.
+Los disparadores de D1 registran los eventos en `outbox`. La automatización **Avisos de Cerebros Creativos** procesa hasta 25 destinatarios por ejecución. Está programada aproximadamente cada dos horas entre las 7 y las 23 de Argentina. Los recordatorios incluyen las próximas clases y las cuotas pendientes con vencimiento al día siguiente. El botón de alta o recuperación lleva un enlace personal de un solo uso que vence a las 48 horas. Se retira de la barra de direcciones al abrirlo y se consume al crear la contraseña. No hay que copiar ni escribir códigos. Fuera del horario de envíos puede haber una espera hasta la mañana siguiente.
 
-El procesador `avisos.js` usa la dirección verificada de contacto de Gmail. Agrupa los eventos por destinatario. Los mensajes llevan al portal, sin adjuntos ni nombres de estudiantes. Los avisos opcionales respetan la preferencia de Perfil. Los envíos de acceso son necesarios para la cuenta. Los códigos quedan fuera de los registros de operación.
+El procesador `avisos.js` usa la dirección verificada de contacto de Gmail. Agrupa los eventos por destinatario. Los mensajes llevan al portal, sin adjuntos ni nombres de estudiantes. Los avisos opcionales respetan la preferencia de Perfil. Los envíos de acceso son necesarios para la cuenta. Los enlaces de acceso quedan fuera de los registros de operación. Los avisos sobre una sección específica llevan directamente al lugar correspondiente.
 
 - **Pendiente** espera un turno. **Enviando** indica que el procesador tomó el aviso.
 - **Enviado** significa que Gmail devolvió un identificador. La entrega en la bandeja de entrada depende del proveedor.
@@ -65,8 +65,8 @@ Las altas y recuperaciones quedan en la misma cola. Para un envío inmediato que
 ## Infraestructura y recuperación
 
 - GitHub Pages publica `main`. Comprobar el despliegue en Actions y la respuesta HTTPS del dominio. Para revertir un cambio de contenido, publicar un commit correctivo que preserve los cambios ajenos. El Worker tiene un ciclo de publicación independiente.
-- El Worker `cerebros-portal` sirve únicamente `portal.cerebroscreativos.org`. La vinculación `DB` apunta a la base D1 `cerebros-portal`. Para una base nueva, aplicar en orden `schema.sql`, `academy.sql`, `security.sql` y `learning.sql`. En la base operativa, revisar y aplicar solo la migración necesaria.
+- El Worker `cerebros-portal` sirve únicamente `portal.cerebroscreativos.org`. La vinculación `DB` apunta a la base D1 `cerebros-portal`. Para una base nueva, aplicar en orden `schema.sql`, `academy.sql`, `security.sql`, `learning.sql` y `transfers.sql`. En la base operativa, revisar y aplicar solo la migración necesaria.
 - Validar con `npm test`, `npm run test:worker` y `npm run test:browser`. Para una publicación autorizada, ejecutar `node _portal/deploy.mjs` y pasar la salida completa como código a Cloudflare Execute. Conservar la versión desplegada. Comprobar el dominio, el formulario, las rutas de recursos y el rechazo de accesos sin sesión. Verificar la vinculación D1 en cada despliegue.
 - En un incidente del Worker, recuperar la última versión compatible desde Deployments o desplegar el último commit estable. Esto no restaura filas de D1. Si hay un problema de datos, detener primero los envíos y las escrituras afectadas, comprobar la ventana disponible de Time Travel, conservar el punto actual y evaluar los registros posteriores. Una restauración real requiere autorización del titular. Antes de reanudar envíos, cotejar los mensajes ya enviados, invalidar sesiones y códigos que pudieran haber reaparecido y verificar permisos.
-- Revisar periódicamente los errores del Worker, el tamaño de la base y la cola. Los comprobantes se guardan de forma privada en D1 con un límite de 600 KB por archivo. Las cuotas se concilian manualmente. No se guardan credenciales bancarias ni números de tarjeta.
+- Revisar periódicamente los errores del Worker, el tamaño de la base y la cola. Los comprobantes se guardan de forma privada en D1 con un límite de 600 KB por archivo. Los PDF admiten hasta 600 KB. Las imágenes PNG y JPG de hasta 12 MB se comprimen en el dispositivo cuando hace falta. Para informar una transferencia hay que adjuntar el comprobante. Las cuotas se concilian manualmente. No se guardan credenciales bancarias ni números de tarjeta.
 - Desactivar una cuenta corta sus sesiones. Finalizar una inscripción quita el acceso a la cursada y conserva certificados e historial de cuotas en la cuenta. Para una solicitud de corrección o baja de datos, verificar identidad y alcance antes de actuar. Usar únicamente conexiones con permisos autorizados.

@@ -85,6 +85,15 @@ async function handle(request,db){
     if(!b||typeof b!=='object'||Array.isArray(b))return invalid()
   }
   const stmt=(q,...args)=>db.prepare(q).bind(...args)
+  if(path==='/api/invitation'&&b){
+    const ip=request.headers.get('CF-Connecting-IP')||'unknown'
+    if(!await allow(db,'invite:'+ip,16,600))return limited()
+    if(typeof b.invite!=='string'||!/^[a-f0-9]{32}$/.test(b.invite))return invalid()
+    // Abrir el correo o previsualizar el enlace nunca consume la invitación.
+    const row=await stmt(`SELECT p.email FROM activations a JOIN people p ON p.id=a.person
+      WHERE a.digest=? AND a.expires>unixepoch() AND p.active=1`,await digest(b.invite)).first()
+    return row?json(row):fail(410,'Este enlace venció o ya se usó.')
+  }
   if(['/api/login','/api/recover','/api/activate'].includes(path) && b){
     const ip=request.headers.get('CF-Connecting-IP')||'unknown'
     const recover=path==='/api/recover'
@@ -106,7 +115,7 @@ async function handle(request,db){
       const hash=await digest(b.invite.toLowerCase().replace(/[\s-]/g,''))
       const person=await stmt(`UPDATE people SET login_hash=? WHERE email=? AND active=1 AND id IN (
          SELECT person FROM activations WHERE digest=? AND expires>unixepoch()) RETURNING id`,hashed,email,hash).first()
-      if(!person)return fail(401,'El código es incorrecto, venció o ya se utilizó. Pedí uno nuevo.')
+      if(!person)return fail(410,'Este enlace venció o ya se usó.')
     }
     const raw=token(), session=await digest(raw)
     const login=await stmt(`INSERT INTO sessions(digest,person,expires)

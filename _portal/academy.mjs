@@ -1,7 +1,18 @@
 import {certificate} from './pdf.mjs'
+import {allow,digest} from './auth.mjs'
 const clean=(s,n=1200)=>typeof s==='string' && s.trim().length>0 && s.length<=n && !/[\u0000-\u0009\u000b-\u001f]/.test(s)
 const date=s=>typeof s==='string' && /^\d{4}-\d\d-\d\d$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10)===s
 const validEmail=s=>clean(s,254)&&/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(s)
+function destination(value){
+  if(typeof value!=='string')return false
+  if(!/^\d+$/.test(value))return /^[a-z0-9.-]{6,20}$/i.test(value)
+  if(!/^\d{22}$/.test(value)||/^0+$/.test(value))return false
+  const verify=(segment,weights)=>{
+    const sum=weights.reduce((n,w,i)=>n+Number(segment[i])*w,0)
+    return (sum+Number(segment.at(-1)))%10===0
+  }
+  return verify(value.slice(0,8),[7,1,3,9,7,1,3])&&verify(value.slice(8),[3,9,7,1,3,9,7,1,3,9,7,1,3])
+}
 function url(s,only){
   if(s==='')return true
   if(!clean(s,700))return false
@@ -41,6 +52,7 @@ export function academicQueries(db,user){
     FROM dues d JOIN enrollments e ON d.enrollment=e.id JOIN groups_cc g ON g.id=e.group_id
     WHERE ${enrollment} ORDER BY d.state='En revisión' DESC,d.state='Pendiente' DESC,d.due`,...args)
   if(admin){
+    statements.payment=q('SELECT destination,holder,bank,revision FROM transfer_settings WHERE id=1')
     statements.people=q(`SELECT p.id,p.name,p.email,p.role,p.active, p.phone,p.login_hash IS NOT NULL AS ready,
       EXISTS(SELECT 1 FROM owners o WHERE o.person=p.id) AS owner FROM people p ORDER BY p.active DESC,p.name`)
     statements.roster=q(`SELECT e.id,e.person,e.student,e.active,e.group_id,g.course,g.schedule FROM enrollments e
@@ -107,10 +119,10 @@ export async function academicAction(db,user,path,b){
         (SELECT id FROM materials WHERE visible=1 AND group_id IN (${mine}))`,b.feedback,b.result,user.id,b.id,...access))
   }
   if(path==='/api/report'&&!staff){
-    if(!clean(b.id,32)||!clean(b.reference,160))return invalid()
+    if(!clean(b.id,32)||(b.reference!==''&&!clean(b.reference,160)))return invalid()
+    if(!b.file)return error('Adjuntá el comprobante de la transferencia.')
     const report=stmt(`UPDATE dues SET state='En revisión',reference=?,reported=unixepoch(),resolution=NULL
-      WHERE id=? AND state='Pendiente' AND enrollment IN (SELECT id FROM enrollments WHERE person=?) RETURNING id`,b.reference,b.id,user.id)
-    if(!b.file)return change(report)
+      WHERE id=? AND state='Pendiente' AND enrollment IN (SELECT id FROM enrollments WHERE person=?) RETURNING id`,b.reference||null,b.id,user.id)
     if(typeof b.file!=='string'||b.file.length>820000)return invalid()
     const comma=b.file.indexOf(','), mime=b.file.slice(5,comma-7)
     if(!['image/jpeg','image/png','application/pdf'].includes(mime)||!b.file.startsWith('data:'+mime+';base64,'))return invalid()
@@ -129,6 +141,18 @@ export async function academicAction(db,user,path,b){
   if(path==='/api/person'){
     if(!validEmail(b.email)||!clean(b.name,90)||!['cliente','colaborador'].includes(b.role))return invalid()
     const email=b.email.trim().toLowerCase()
+    if(b.group){
+      if(b.role!=='cliente'||!clean(b.group,32)||!clean(b.student,90))return invalid()
+      const person=crypto.randomUUID().replaceAll('-','')
+      const [created,enrolled]=await db.batch([
+        stmt(`INSERT INTO people(id,name,email,role)
+          SELECT ?,?,?,'cliente' FROM groups_cc g JOIN people p ON p.id=g.teacher
+          WHERE g.id=? AND p.active=1 ON CONFLICT DO NOTHING RETURNING id`,person,b.name.trim(),email,b.group),
+        stmt(`INSERT INTO enrollments(person,group_id,student)
+          SELECT id,?,? FROM people WHERE id=? AND changes()=1 RETURNING id`,b.group,b.student.trim(),person),
+        audit('alta e inscripción',person)])
+      return created.results.length&&enrolled.results.length?ok:error('Comprobá si el correo ya existe o si el grupo tiene docente activo. Si la cuenta ya existe, usá Inscripciones.',409)
+    }
     const r=await logged(stmt('INSERT INTO people(name,email,role) VALUES(?,?,?) ON CONFLICT DO NOTHING RETURNING id',b.name.trim(),email,b.role),'alta')
     return r.error?conflict():r
   }
@@ -175,14 +199,26 @@ export async function academicAction(db,user,path,b){
   if(path==='/api/revoke'&&clean(b.id,32)){
     return logged(stmt('UPDATE awards SET revoked=1 WHERE id=? AND revoked=0 RETURNING id',b.id),b.id)
   }
+  if(path==='/api/payment'){
+    if(!destination(b.destination)||!clean(b.holder,100)||!clean(b.bank,70)||/[\r\n]/.test(b.holder+b.bank))return error('Revisá el titular, el banco y el alias de 6 a 20 caracteres o el CBU o CVU de 22 dígitos.')
+    if(typeof b.current!=='string'||!/^[0-9a-f]{64}$/.test(b.current))return invalid()
+    if(!await allow(db,'password:'+user.id,5,600))return error('Esperá unos minutos antes de intentar otra vez.',429)
+    const ok=await logged(stmt(`INSERT INTO transfer_settings(id,destination,holder,bank)
+      SELECT 1,?,?,? FROM people p JOIN owners o ON o.person=p.id WHERE p.id=? AND p.active=1 AND p.login_hash=?
+      ON CONFLICT(id) DO UPDATE SET destination=excluded.destination,holder=excluded.holder,bank=excluded.bank,
+        updated=unixepoch(),revision=transfer_settings.revision+1 RETURNING id`,b.destination,b.holder.trim(),b.bank.trim(),user.id,await digest(b.current)),'transferencia')
+    return ok.error?error('No se verificó tu contraseña. Revisala antes de guardar.',403):ok
+  }
   if(path==='/api/charge'){
-    if(!clean(b.enrollment,32)||!date(b.due)||!clean(b.concept,85)||!url(b.pay_link)||
-        !(b.instructions===''||clean(b.instructions,400))||(!b.pay_link&&!b.instructions)||!/^\d{1,9}([.,]\d\d?)?$/.test(b.amount))return invalid()
+    if(!clean(b.enrollment,32)||!date(b.due)||!clean(b.concept,85)||b.pay_link||b.instructions||
+        !/^[1-9]\d{0,8}$/.test(b.revision)||!/^\d{1,9}([.,]\d\d?)?$/.test(b.amount))return invalid()
     const cents=Math.round(Number(String(b.amount).replace(',','.'))*100)
     if(!cents)return invalid()
-    const r=await logged(stmt(`INSERT INTO dues(enrollment,concept,cents,due,instructions,pay_link) SELECT id,?,?,?,?,? FROM enrollments
-        WHERE id=? AND active=1 ON CONFLICT DO NOTHING RETURNING id`,b.concept.trim(),cents,b.due,b.instructions,b.pay_link,b.enrollment),b.enrollment)
-    return r.error?conflict():r
+    const r=await logged(stmt(`INSERT INTO dues(enrollment,concept,cents,due,instructions)
+      SELECT e.id,?,?,?,s.destination||char(10)||s.holder||' · '||s.bank FROM enrollments e CROSS JOIN transfer_settings s
+      JOIN people p ON p.id=e.person WHERE e.id=? AND e.active=1 AND p.active=1 AND s.id=1 AND s.revision=?
+      ON CONFLICT DO NOTHING RETURNING id`,b.concept.trim(),cents,b.due,b.enrollment,Number(b.revision)),b.enrollment)
+    return r.error?error('Revisá si ya existe la cuota o si cambió el destino de la transferencia. Actualizá Cuotas para continuar.',409):r
   }
   if(path==='/api/resolve'&&clean(b.id,32)){
     if(!['Pagada','Pendiente','Anulada'].includes(b.state)||!clean(b.resolution,200))return invalid()

@@ -11,6 +11,7 @@ sql.exec(fs.readFileSync(new URL('schema.sql',import.meta.url),'utf8'))
 sql.exec(fs.readFileSync(new URL('academy.sql',import.meta.url),'utf8'))
 sql.exec(fs.readFileSync(new URL('security.sql',import.meta.url),'utf8'))
 sql.exec(fs.readFileSync(new URL('learning.sql',import.meta.url),'utf8'))
+sql.exec(fs.readFileSync(new URL('transfers.sql',import.meta.url),'utf8'))
 sql.exec('PRAGMA foreign_keys=ON')
 const exec=(s,...v)=>sql.prepare(s).run(...v)
 const one=(s,...v)=>sql.prepare(s).get(...v)
@@ -44,6 +45,7 @@ exec("INSERT INTO owners(person) VALUES('x')")
 assert.equal(one("SELECT person FROM outbox WHERE event='certificado'").person,'a')
 
 if(process.argv.includes('--serve')){
+  exec("INSERT INTO activations(person,digest,expires) VALUES('b',?,unixepoch()+300)",await digest('9'.repeat(32)))
   const server=createServer(async (req,res)=>{
     const chunks=[]
     for await (const chunk of req) chunks.push(chunk)
@@ -139,8 +141,13 @@ if(process.argv.includes('--serve')){
   await code('group',x,{course:'Programación',schedule:'Miércoles',teacher:'t',room:'https://meet.jit.si/ejemplo',classroom:''},200)
   exec('INSERT INTO activations VALUES(?,?,unixepoch()+300)',client,await digest('c'.repeat(32)))
   const activation={email:'c@example.test',code:'c'.repeat(64),invite:'c'.repeat(32)}
+  await code('invitation','',{invite:'d'.repeat(32)},410)
+  await code('invitation','',{invite:activation.invite},200)
+  assert.deepEqual(await (await api('invitation','',{invite:activation.invite})).json(),{email:activation.email})
+  await code('activate','',{...activation,email:'a@example.test'},410)
   await code('activate','',activation,200)
-  await code('activate','',activation,401)
+  await code('activate','',activation,410)
+  await code('invitation','',{invite:activation.invite},410)
   await code('recover','',{email:'nadie@example.test'},200)
   const group=one("SELECT id FROM groups_cc WHERE course='Programación'").id
   await code('enroll',x,{person:client,student:'Prueba',group},200)
@@ -151,14 +158,32 @@ if(process.argv.includes('--serve')){
   await code('award',x,award,409)
   assert.equal((await me(x)).issued.length,2)
   await code('revoke',x,{id:one("SELECT id FROM awards WHERE enrollment=?",enroll).id},200)
-  const charge={enrollment:'e',concept:'Taller',due:'2026-12-20',amount:'19450,50',instructions:'Solo prueba',pay_link:''}
+  const bank={destination:'ejemplo.cuenta',holder:'Titular de prueba',bank:'Entidad local',current:didacticKey}
+  const charge={enrollment:'e',concept:'Taller',due:'2026-12-20',amount:'19450,50',revision:'1'}
+  await code('charge',x,charge,409)
+  await code('payment',t,bank,403)
+  await code('payment',b,bank,403)
+  await code('payment',x,{...bank,current:'5'.repeat(64)},403)
+  await code('payment',x,{...bank,destination:'1111111111111111111111'},400)
+  await code('payment',x,bank,200)
+  assert.equal((await me(t)).payment,undefined)
+  assert.equal((await me(b)).payment,undefined)
+  assert.equal((await me(x)).payment[0].destination,bank.destination)
+  await code('charge',x,{...charge,pay_link:'https://example.test/'},400)
   await code('charge',t,charge,403)
   await code('charge',x,charge,200)
   assert.equal((await me(b)).dues.length,0)
   assert.equal((await me(t)).dues,undefined)
   const bill=(await me(a)).dues[0]
+  await code('payment',x,{...bank,destination:'nuevo.destino'},200)
+  await code('charge',x,{...charge,concept:'Nuevo cargo'},409)
+  assert.equal((await me(a)).dues[0].instructions.split('\n')[0],bank.destination)
+  assert.equal((await me(x)).payment[0].revision,2)
+  assert.equal((await me(a)).payment,undefined)
   assert.equal(bill.cents,1945050)
   const report={id:bill.id,reference:'transferencia de prueba',file:'data:application/pdf;base64,'+bytes.toString('base64')}
+  await code('report',a,{...report,file:''},400)
+  await code('report',a,{...report,file:'data:image/png;base64,dGVzdA=='},400)
   await code('report',b,report,403)
   await code('report',a,report,200)
   await code('report',a,report,403)
@@ -166,6 +191,9 @@ if(process.argv.includes('--serve')){
   await code('proof/'+bill.id,t,null,404)
   const proof=await api('proof/'+bill.id,x)
   assert.deepEqual(Buffer.from(await proof.arrayBuffer()),bytes)
+  await code('resolve',x,{id:bill.id,state:'Pendiente',resolution:'El archivo es ilegible'},200)
+  await code('proof/'+bill.id,a,null,404)
+  await code('report',a,{...report,reference:''},200)
   const resolved={id:bill.id,state:'Pagada',resolution:'Verificado'}
   await code('resolve',a,resolved,403)
   await code('resolve',x,resolved,200)

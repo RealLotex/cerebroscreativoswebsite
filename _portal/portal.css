@@ -32,6 +32,13 @@ input,textarea,select{display:block;background:#fff;width:100%;min-width:0;max-w
 input[type=checkbox]{display:inline-block;width:auto;margin-right:8px;accent-color:var(--green)}
 textarea{resize:vertical;min-height:90px}
 #enter button{width:100%;margin:8px 0 17px;padding:14px}
+#passRow{margin-bottom:16px}
+#passwordLabel{margin-bottom:6px}
+.passwordInput{position:relative}
+#password{padding-right:86px;margin:0}
+#enter #see{position:absolute;right:4px;top:3px;width:auto;min-height:42px;padding:6px 9px;color:var(--green);background:#fff;margin:0;font-size:.83rem}
+#enter [readonly]{background:#f0f6f3;border-color:transparent;color:#405c56}
+#enter #hint{overflow-wrap:anywhere}
 .help{display:block;text-align:center;font-size:.9rem}
 #status{padding:15px 18px;border-radius:14px;background:#d9f6ea;color:#144335;margin:18px 0;position:sticky;top:8px;z-index:2}
 #status.error{background:#ffe6de;color:#822608}
@@ -80,6 +87,9 @@ summary{color:var(--green);cursor:pointer;font-weight:700;padding:5px 0}
 .quick{display:flex;flex-wrap:wrap;gap:9px}
 .getting-started{margin-top:20px;background:#fffdf4}
 .quick button{font-size:.9rem}
+.quick:empty{display:none}
+.marks{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.marks button{font-size:.85rem;flex:1;padding:9px}
 .warn{background:#fae3d2;color:#753a12;margin-bottom:22px}
 .filter{margin:14px 0 24px}
 .text{white-space:pre-wrap}

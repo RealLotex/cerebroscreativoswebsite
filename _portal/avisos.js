@@ -103,8 +103,13 @@ async ({cloud,aliases,send}, onlyPerson=null)=>{
       const invite=item.events.includes('alta')||item.events.includes('clave')
       if(invite&&!/^[0-9a-f]{32}$/.test(item.code))throw Error('Activación incompleta')
       const paragraphs=item.events.map(e=>'<p>'+messages[e]+'</p>').join('')
-      const intro=invite?'<p>Abrí el portal con este mismo correo y elegí tu contraseña. El código sirve una sola vez y vence a las 48 horas.</p><p style="letter-spacing:1px;font-family:monospace;overflow-wrap:anywhere">'+item.code.match(/.{4}/g).join('-')+'</p><p>No compartas el código con nadie.</p>':''
-      const button='<p><a style="display:inline-block;padding:12px 20px;background:#007462;color:white;border-radius:24px;text-decoration:none" href="'+origin+(invite?'#activar':'')+'">'+(invite?'Crear mi contraseña':'Entrar al portal')+'</a></p>'
+      const sections={certificado:'certificados',cuota:'cuotas',vence:'cuotas',pago:'cuotas',agenda:'clases',clase:'clases',trabajo:'tareas',respuesta:'solicitudes',solicitud:'solicitudes'}
+      const destinations=[...new Set(item.events.filter(e=>e!=='alta'&&e!=='clave').map(e=>sections[e]||''))]
+      const section=destinations.length===1?destinations[0]:''
+      const fragment=invite?'#acceso='+item.code:section?'#ir='+section:''
+      const intro=invite?'<p>Tocá el botón y elegí tu contraseña. El enlace es personal, sirve una sola vez y vence en 48 horas. No lo compartas.</p>':''
+      const label=invite?'Crear mi contraseña':section?'Ver '+section:'Entrar al portal'
+      const button='<p><a style="display:inline-block;padding:14px 24px;background:#007462;color:white;border-radius:24px;text-decoration:none" href="'+origin+fragment+'">'+label+'</a></p>'
       const body='<div style="font:16px/1.55 Arial,sans-serif;color:#122e29;max-width:560px;margin:auto;padding:20px"><h2>Cerebros Creativos</h2><p>¡Hola!</p>'+paragraphs+intro+button+'<p>Si necesitás ayuda, respondé a este correo. Podés ajustar los avisos de actividad en Perfil.</p><p>El equipo de Cerebros Creativos</p></div>'
       const result=read(await send({from_address:from,reply_to:from,to:item.to,
         subject:invite?'Tu acceso a Cerebros Creativos':item.events.length===1&&item.events[0]==='certificado'?'Tu certificado ya está disponible':'Novedades de tu portal de Cerebros Creativos',

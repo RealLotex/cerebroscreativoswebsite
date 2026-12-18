@@ -16,6 +16,7 @@ const message=(key,label)=>`<label>${label}<textarea name="${key}" required minl
 const members=group=>data.members.filter(m=>m.group_id===group)
 const goodLink=(label,href)=>/^https:\/\/(meet\.jit\.si|classroom\.google\.com|meet\.google\.com|[a-z0-9.-]+\.zoom\.us|zoom\.us)\//.test(href)?`<a class="button" rel="noopener noreferrer" target="_blank" href="${esc(href)}">${label} →</a>`:''
 let data=null,tab='',generation=0,feedbackTimer
+let invitation='',targetTab=''
 
 function alertUser(msg,error=false){
   clearTimeout(feedbackTimer)
@@ -41,7 +42,9 @@ async function call(path,body){
       reset()
       if(path==='me')return null
     }
-    throw Error(result.error||'No pudimos guardar el cambio.')
+    const error=Error(result.error||'No pudimos guardar el cambio.')
+    error.status=r.status
+    throw error
   }
   return result
 }
@@ -70,9 +73,8 @@ function agenda(){
     const attendance=members(g.id).map(m=>{
       const state=data.attendance.find(a=>a.enrollment===m.id&&a.lesson===l.id)?.state
       if(!staff())return `<p>${esc(m.student)} · ${state||'Asistencia sin registrar'}</p>`
-      return `<form class="row" data-action="attendance">${hidden('enrollment',m.id)}${hidden('lesson',l.id)}
-      ${choose(esc(m.student),'state',[['','Sin registrar'],...states.map(v=>[v,v])],state)}
-      <button class="outline">Guardar</button></form>`
+      return `<form data-action="attendance">${hidden('enrollment',m.id)}${hidden('lesson',l.id)}
+        <p>${esc(m.student)}</p><div class="marks">${states.map(v=>`<button type="submit" name="state" value="${v}" aria-pressed="${v===state}" class="${v===state?'':'outline'}">${v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div></form>`
     }).join('')
     const recorded=data.attendance.some(a=>a.lesson===l.id)
     return `<div class="line"><small>${when(l.starts)}</small><strong>${esc(g.course)} · ${esc(l.topic)}</strong>
@@ -128,7 +130,11 @@ async function refresh(){
   const version=++generation
   const latest=await call('me')
   if(version!==generation)return
-  if(latest){data=latest;render()}
+  if(latest){
+    data=latest
+    if(targetTab){tab=targetTab;targetTab=''}
+    render()
+  }
 }
 document.querySelector('nav').onclick=e=>{
   if(e.target.matches('button')){
@@ -144,7 +150,7 @@ const saved={activate:'Contraseña guardada. Ya podés usar el portal.',login:''
 document.addEventListener('submit',async e=>{
   e.preventDefault()
   const form=e.target,op=form.dataset.action
-  const values=Object.fromEntries(new FormData(form))
+  const values=Object.fromEntries(new FormData(form,e.submitter))
   if(op==='profile')values.notices=form.elements.notices.checked
   if(op==='membership')values.active=values.active==='yes'
   if(op==='lesson'){
@@ -155,14 +161,12 @@ document.addEventListener('submit',async e=>{
     }
   }
   if(confirmAction[op]&&!confirm(confirmAction[op]))return
-  const button=form.querySelector('button')
+  const button=e.submitter||form.querySelector('button[type=submit]')||form.querySelector('button')
   button.disabled=true
   try{
     if(op==='recover'){
       await call('recover',{email:values.email})
-      loginMode('activate')
-      alertUser('Si tu cuenta está activa, recibirás un código en el próximo envío de la academia. Revisá también el correo no deseado.')
-      clearTimeout(feedbackTimer)
+      loginMode('sent')
       return
     }
     if(op==='password'){
@@ -178,10 +182,10 @@ document.addEventListener('submit',async e=>{
       return
     }
     if(op==='login'||op==='activate'){
-      if(op==='activate'&&values.code!==values.repeat)throw Error('Las contraseñas no coinciden.')
+      if(op==='activate')values.invite=invitation
       values.code=await passwordKey(values.email,values.code)
-      delete values.repeat
     }
+    if(op==='payment')values.current=await passwordKey(data.user.email,values.current)
     if(op==='report')values.file=await proofFile(values.file)
     await call(op,values)
     if(op==='login'||op==='activate'){form.reset();loginMode('login')}
@@ -193,8 +197,13 @@ document.addEventListener('submit',async e=>{
       return
     }
     if(op==='attendance')for(const detail of document.querySelectorAll('details'))if(detail.dataset.lesson===values.lesson)detail.open=true
-    alertUser(op==='lesson'&&values.weeks>1?values.weeks+' clases agendadas.':saved[op]??'Cambios guardados.')
-  }catch(err){alertUser(err.message,true)}
+    if(op==='payment')alertUser('Guardamos los datos para las próximas transferencias.')
+    else if(op==='report')alertUser('Comprobante enviado. Te avisaremos cuando se revise el pago.')
+    else alertUser(op==='lesson'&&values.weeks>1?values.weeks+' clases agendadas.':saved[op]??'Cambios guardados.')
+  }catch(err){
+    if(op==='activate'&&err.status===410)loginMode('expired')
+    else alertUser(err.message,true)
+  }
   finally{button.disabled=false}
 })
 el('out').onclick=async()=>{
@@ -202,8 +211,9 @@ el('out').onclick=async()=>{
   catch{alertUser('No pudimos cerrar la sesión. Intentá de nuevo antes de dejar este equipo.',true)}
 }
 window.addEventListener('pageshow',async e=>{
+  if(!e.persisted&&openingLink)return
   if(!e.persisted&&!el('login').hidden)return
-  if(e.persisted)reset()
+  if(e.persisted){reset();loginMode('login')}
   try{await refresh();alertUser('')}
   catch{reset();alertUser('No se pudo consultar el portal. Revisá tu conexión.',true)}
 })

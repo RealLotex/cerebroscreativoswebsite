@@ -6,12 +6,12 @@ La web pública se genera en HTML y se sirve con GitHub Pages desde la raíz de 
 
 ## Cómo empezar
 
-1. Entrá por **Acceder**. En el primer ingreso, abrí **Tengo un código de acceso**, escribí el correo del alta y el código de la invitación. Definí una contraseña de 12 caracteres o más.
-2. En **Personas**, el titular da de alta al adulto responsable o a la persona que va a dar clases. Un adulto puede gestionar varios estudiantes. Todos los colaboradores empiezan sin privilegios de administración.
+1. En el primer correo, tocá **Crear mi contraseña**. Escribí una frase de 12 caracteres o más y tocá **Guardar y entrar**. Las próximas veces entrá por **Acceder**. Si olvidaste la contraseña, pedí un enlace nuevo desde ahí.
+2. En **Personas**, el titular da de alta al adulto responsable o a la persona que va a dar clases. Si el grupo ya existe, podés hacer el alta y la inscripción en un solo paso. Un adulto puede gestionar varios estudiantes. Todos los colaboradores empiezan sin privilegios de administración.
 3. En **Inscripciones**, creá el grupo con su curso, horario, docente y enlaces. Después elegí al titular de la familia, indicá el nombre con el que saldrá el certificado e inscribí al estudiante.
 4. En **Clases**, el docente puede agendar encuentros individuales o una serie semanal, suspender fechas y tomar asistencia. La agenda descargable guarda los inicios de clase en el calendario del dispositivo. Si cambia el horario hay que volver a importarla.
 5. Usá **Materiales** para publicar lecturas, grabaciones, avisos y prácticas. El estudiante retoma lo pendiente desde Inicio. En **Tareas** se entregan respuestas y enlaces. El docente puede aprobar o pedir una corrección.
-6. En **Cuotas**, administración carga el importe en pesos, el vencimiento y los datos de transferencia o un enlace de pago. La familia informa la operación y puede adjuntar un comprobante. La academia verifica el ingreso antes de marcar la cuota como pagada.
+6. En **Cuotas → Datos para transferir**, guardá el alias, CBU o CVU, el titular y el banco o billetera. Usá tu contraseña del portal para confirmar. Al crear una cuota, indicá importe en pesos, concepto y vencimiento. La familia hace la transferencia y adjunta el comprobante. La academia verifica el ingreso antes de marcar la cuota como pagada.
 7. En **Solicitudes**, la familia puede avisar una ausencia, pedir una recuperación, consultar o solicitar un certificado. Solo el titular puede emitirlo. El PDF queda disponible en **Certificados** dentro de la cuenta de esa familia.
 8. En **Perfil** se puede cambiar la contraseña, el teléfono y la recepción de avisos de actividad. El cambio de contraseña cierra las sesiones abiertas.
 

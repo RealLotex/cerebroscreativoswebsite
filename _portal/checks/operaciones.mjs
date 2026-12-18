@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {execFileSync} from 'node:child_process'
 const db=new DatabaseSync(':memory:')
-for(const name of ['schema.sql','academy.sql','security.sql','learning.sql'])db.exec(fs.readFileSync('_portal/'+name,'utf8'))
+for(const name of ['schema.sql','academy.sql','security.sql','learning.sql','transfers.sql'])db.exec(fs.readFileSync('_portal/'+name,'utf8'))
 const code=execFileSync(process.execPath,['_portal/operar.mjs'],{encoding:'utf8'})
 const invoke=Function('cloudflare','accountId','input','return ('+code.replace('__PEDIDO_CONFIRMADO__','input')+')()')
 const api={async request({body:{sql,params}}){
