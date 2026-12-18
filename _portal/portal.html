@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi portal · Cerebros Creativos</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="https://cerebroscreativos.org/cc-favicon.png">
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://cerebroscreativos.org/"><img src="https://cerebroscreativos.org/cc-favicon.png" alt="" width="38" height="38">Cerebros Creativos</a>
+  <a id="back" href="https://cerebroscreativos.org/">Volver a la web →</a>
+  <button id="out" class="outline" hidden>Cerrar sesión</button>
+</header>
+<main>
+  <section id="login" hidden>
+    <div class="welcome">
+      <div aria-hidden="true"><!-- ilustración --></div>
+      <h2>Todo para tu cursada</h2>
+      <p>Consultá tus horarios, entrá a clase y descargá tus certificados. Si sos parte del equipo, usá este mismo acceso para gestionar tus grupos.</p>
+    </div>
+    <form id="enter" data-action="login" method="post" action="/api/login">
+      <small>Portal de autogestión</small>
+      <h1>Acceder</h1>
+      <p id="hint">Ingresá con el correo que registraste en la academia.</p>
+      <label>Correo electrónico<input name="email" autocomplete="username" type="email" required maxlength="254" placeholder="tu@correo.com"></label>
+      <label id="inviteRow" hidden>Código del correo<input name="invite" autocomplete="one-time-code" maxlength="60" disabled></label>
+      <label id="passRow"><span>Contraseña</span><input name="code" type="password" autocomplete="current-password" required minlength="12" maxlength="128" placeholder="Tu contraseña"></label>
+      <label id="repeatRow" hidden>Repetí tu contraseña<input type="password" name="repeat" minlength="12" maxlength="128" disabled autocomplete="new-password"></label>
+      <button type="submit">Entrar al portal →</button>
+      <div class="loginOptions"><button type="button" data-mode="activate">Tengo un código de acceso</button>
+      <button type="button" data-mode="recover">Olvidé mi contraseña</button>
+      <button type="button" data-mode="login" hidden>Ya tengo contraseña</button></div>
+      <a class="help" href="mailto:contacto@cerebroscreativos.org?subject=Ayuda%20con%20el%20acceso%20al%20portal">Contactar a la academia</a>
+    </form>
+  </section>
+  <p id="status" role="status" aria-live="polite">Cargando el portal…</p>
+  <noscript>Activá JavaScript para usar el portal.</noscript>
+  <section id="panel" hidden>
+    <div id="greeting"></div>
+    <nav aria-label="Secciones del portal"></nav>
+    <div id="section"></div>
+  </section>
+</main>
+<footer><a href="https://cerebroscreativos.org/privacy-policy.html">Privacidad</a><a href="mailto:contacto@cerebroscreativos.org">contacto@cerebroscreativos.org</a></footer>
+</body></html>
