@@ -1,41 +1,66 @@
-name: Proposal visual checks
+name: Academia y web
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '_portal/**'
+      - '_sitekit/*.mjs'
+      - 'media/**'
+      - 'package*.json'
+      - 'verify-visual.mjs'
+      - '.github/workflows/proposal-visual.yml'
   pull_request:
     paths:
-      - '*.html'
-      - 'proposal-light.css'
+      - '**.html'
+      - '_portal/**'
+      - '_sitekit/**'
+      - 'media/**'
+      - 'data/**'
+      - 'package*.json'
       - 'verify-visual.mjs'
       - '.github/workflows/proposal-visual.yml'
 
+permissions:
+  contents: read
+
 jobs:
-  visual:
+  academia:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
+    env:
+      CHROMIUM_PATH: /usr/bin/google-chrome
     steps:
       - uses: actions/checkout@v4
-
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-
-      - name: Install Playwright
+          node-version: 24
+      - name: Instalar herramientas de prueba
         run: |
-          npm install --no-save playwright@1.55.0
-          npx playwright install --with-deps chromium
-
-      - name: Start static server
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix _portal/checks --ignore-scripts --no-audit --no-fund
+      - name: Probar permisos, correo, certificados y D1 sin datos reales
         run: |
-          python3 -m http.server 8333 >/tmp/cerebros-http.log 2>&1 &
-          echo $! > /tmp/cerebros-http.pid
-
-      - name: Run visual layout checks
-        run: node verify-visual.mjs
-
-      - name: Upload screenshots
-        if: always()
+          npm test
+          npm run test:worker
+          npm run test:browser
+      - name: Verificar generación del sitio público
+        run: |
+          npm run build
+          git diff --exit-code -- '*.html' sitemap.xml blog/feed.xml 'blog/*/posteo.txt' ':(exclude)node_modules/**'
+      - name: Revisar navegación, búsquedas y pantallas
+        run: |
+          python3 -m http.server 8333 --bind 127.0.0.1 >/tmp/cerebros-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          npm run visual
+      - name: Conservar capturas públicas si falla la revisión
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: proposal-screenshots
+          name: academia-web
           path: screenshots/*.png
           if-no-files-found: ignore
+          retention-days: 5
