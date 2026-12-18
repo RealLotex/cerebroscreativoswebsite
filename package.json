@@ -4,7 +4,7 @@
   "description": "Cerebros Creativos. Cursos, blog y portal de autogestión.",
   "scripts": {
     "build": "node _sitekit/build.mjs",
-    "test": "node _portal/test.mjs && node _portal/test-mail.mjs",
+    "test": "node _portal/test.mjs && node _portal/test-mail.mjs && node _portal/checks/operaciones.mjs",
     "test:browser": "node _portal/checks/browser.mjs",
     "test:worker": "node _portal/checks/runtime.mjs",
     "visual": "node verify-visual.mjs",

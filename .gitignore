@@ -1,0 +1,13 @@
+/screenshots/
+/node_modules/
+.dev.vars*
+.env
+.env.*
+.wrangler/
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.pem
+*.log

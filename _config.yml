@@ -1,0 +1,18 @@
+# GitHub Pages solo sirve el contenido público.
+exclude:
+  - node_modules
+  - _sitekit
+  - _portal
+  - README.md
+  - AGENTS.md
+  - package.json
+  - package-lock.json
+  - tailwind.config.js
+  - verify-visual.mjs
+  - src
+  - screenshots
+  - index - copia.html
+  - index copy.html
+  - primeraclase - copia.html
+  - FAVICON2.pdn
+  - FAVICON3.pdn
