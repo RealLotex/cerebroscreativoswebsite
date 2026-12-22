@@ -2,6 +2,7 @@ import {allow,cookie,digest,token} from './auth.mjs'
 import {academicAction,academicQueries} from './academy.mjs'
 import {certificate} from './pdf.mjs'
 import {html,css,js} from './ui.mjs'
+import {dispatchNotices,maintainNotices,resendEnabled} from './resend.mjs'
 
 const origin='https://portal.cerebroscreativos.org'
 const headers={
@@ -64,7 +65,8 @@ async function overview(db,user){
   return json({user,groups,members,lessons,attendance,requests,awards,...Object.fromEntries(Object.keys(academic).map((k,i)=>[k,extra[i]]))})
 }
 
-async function handle(request,db){
+async function handle(request,env,ctx){
+  const db=env.DB
   const url=new URL(request.url),path=url.pathname,method=request.method
   if(url.origin!==origin)return missing()
   if(method==='GET'||method==='HEAD'){
@@ -101,11 +103,13 @@ async function handle(request,db){
     if(!valid(b.email,254))return invalid()
     const email=b.email.trim().toLowerCase()
     if(recover){
-      await stmt(`INSERT INTO outbox(person,event,source)
+      const recovery=await stmt(`INSERT INTO outbox(person,event,source)
           SELECT id,'clave',id FROM people WHERE email=? AND active=1
           AND NOT EXISTS (SELECT 1 FROM outbox WHERE person=people.id AND event IN ('alta','clave')
            AND (status IN ('pendiente','enviando') OR created>unixepoch()-3600))
-          ON CONFLICT DO NOTHING`,email).run()
+          ON CONFLICT DO NOTHING RETURNING person`,email).first()
+      // La respuesta sigue siendo idéntica para cuentas existentes o inexistentes.
+      if(recovery&&ctx&&resendEnabled(env))ctx.waitUntil(dispatchNotices(env,{person:recovery.person}).catch(()=>console.error('portal_mail_dispatch_failed')))
       return ok()
     }
     if(typeof b.code!=='string'||!/^[a-f0-9]{64}$/.test(b.code))return invalid()
@@ -231,8 +235,15 @@ async function handle(request,db){
   return missing()
 }
 export default {
-  async fetch(request,env){
-    try{return await handle(request,env.DB)}
+  async fetch(request,env,ctx){
+    try{return await handle(request,env,ctx)}
     catch{console.error('portal_request_failed');return fail(500,'No pudimos completar la operación. Volvé a intentar en unos minutos.')}
+  },
+  async scheduled(event,env){
+    if(!resendEnabled(env))return
+    // Ejecutar mantenimiento una vez por hora y despachar pendientes en cada cron.
+    if(new Date(event.scheduledTime).getUTCMinutes()===0)await maintainNotices(env.DB)
+    const result=await dispatchNotices(env)
+    if(result.review)console.error('portal_mail_review_needed')
   }
 }

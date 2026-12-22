@@ -5,7 +5,7 @@ import {digest} from '../auth.mjs'
 import {html,css,js} from '../ui.mjs'
 const read=f=>fs.readFileSync('_portal/'+f,'utf8')
 const mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',workers:[{name:'portal',
-  modules:['worker','auth','pdf','ui','academy'].map(k=>({type:'ESModule',path:k+'.mjs',contents:k==='ui'?'export const '+Object.entries({html,css,js}).map(([key,v])=>key+'='+JSON.stringify(v)).join(','):read(k+'.mjs')})),
+  modules:['worker','auth','pdf','ui','academy','resend'].map(k=>({type:'ESModule',path:k+'.mjs',contents:k==='ui'?'export const '+Object.entries({html,css,js}).map(([key,v])=>key+'='+JSON.stringify(v)).join(','):read(k+'.mjs')})),
   d1Databases:['DB'],compatibilityDate:'2026-12-18'}]
 }))
 try{

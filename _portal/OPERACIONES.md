@@ -62,6 +62,16 @@ El procesador `avisos.js` usa la dirección verificada de contacto de Gmail. Agr
 
 Las altas y recuperaciones quedan en la misma cola. Para un envío inmediato que haya solicitado el titular, usar el procesador revisado y fijado en la automatización, con el segundo parámetro limitado al identificador de la cuenta confirmada. Si cambia `avisos.js`, revisar el diff, ejecutar las pruebas y actualizar la referencia de commit, la huella del archivo de GitHub y la longitud en la tarea. Una tarea con una huella que no coincide debe detenerse antes de enviar.
 
+### Migración a Resend (Workers Free)
+
+El módulo `resend.mjs` está preparado para funcionar sin IA, sin cambiar el esquema D1. No se activa por subir código: exige el secreto `RESEND_API_KEY` y la variable `RESEND_ENABLED=1`. Mientras estén ausentes, el flujo anterior sigue en la cola. Antes de habilitar:
+
+1. Configurar una cuenta Resend Free y autenticar el dominio `cerebroscreativos.org` para enviar desde `contacto@cerebroscreativos.org`. Agregar solo los registros DKIM/SPF/etc. que indique el proveedor, conservando MX y recepción existentes. Desactivar seguimiento de aperturas y clics para no reescribir vínculos de recuperación. Crear una clave de solo envío restringida al dominio. Nunca publicar ni imprimir la clave; instalarla como secreto de `cerebros-portal`.
+2. Comprobar el envío de un mensaje inocuo a una dirección controlada por el titular, sin alumno, enlace personal ni credenciales. Confirmar recepción o el estado de entrega, no solamente la aceptación de API. No habilitar nuevos destinatarios si el proveedor o el dominio no están verificados.
+3. Desplegar la nueva versión del Worker todavía con `RESEND_ENABLED` sin activar; verificar el portal y su vinculación D1. Configurar cron `*/5 * * * *` sin reemplazar otros cron existentes. La recuperación utiliza `waitUntil` al encolar (respuesta idéntica para cuentas desconocidas); el cron despacha pendientes cada cinco minutos y calcula recordatorios/limpia entradas vencidas al comienzo de cada hora.
+4. Verificar que las automatizaciones anteriores estén pausadas y no haya corrida en curso antes de poner `RESEND_ENABLED=1`. No se reenvían estados `enviado` o `revisar`. El claim atómico impide que la ruta de recuperación y cron procesen simultáneamente la misma cuenta. Ante 429 de Resend se devuelve a pendiente; ante resultado incierto se conserva en revisión y nunca se reenvía a ciegas. El recibo `enviado` es un identificador de aceptación del proveedor, no confirmación de entrega. Usar límites gratuitos de 100/día y 3000/mes sin contratar planes de pago.
+5. Verificar un flujo de recuperación exclusivamente con una cuenta de prueba controlada por el titular, sin resetear cuentas reales; comprobar entrega, enlace único y nuevo inicio de sesión. Si el envío no está confirmado, mantener o restaurar el procesamiento anterior: desactivar primero `RESEND_ENABLED` y retirar únicamente el cron de avisos. No reactivar la otra tarea hasta descartar un proceso activo y conciliar estados inciertos.
+
 ## Infraestructura y recuperación
 
 - GitHub Pages publica `main`. Comprobar el despliegue en Actions y la respuesta HTTPS del dominio. Para revertir un cambio de contenido, publicar un commit correctivo que preserve los cambios ajenos. El Worker tiene un ciclo de publicación independiente.
