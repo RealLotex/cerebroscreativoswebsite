@@ -78,13 +78,19 @@ export async function dispatchNotices(env,{person=null,fetcher=fetch,limit=8}={}
       if(!p||!events.length){await mark('cancelado');continue}
       if(!emailValid(p.email)||events.some(e=>!Object.hasOwn(messages,e)))throw Error('invalid queued data')
       const invite=events.some(access)
-      let code=null,hashed=null
+      let code=null,hashed=null,previous=null
       if(invite){
         code=token().slice(0,32);hashed=await digest(code)
-        const inserted=await prepare(`INSERT INTO activations(person,digest,expires)
-        SELECT id,?,unixepoch()+172800 FROM people WHERE active=1 AND id=? AND email=?
-        ON CONFLICT(person) DO UPDATE SET digest=excluded.digest,expires=excluded.expires RETURNING person`,hashed,recipient,p.email).first()
-        if(!inserted){await mark('cancelado');continue}
+        // Capturar el enlace anterior y reemplazarlo en la misma transacción D1.
+        // Así no se puede recuperar un enlace consumido entre la lectura y el reemplazo.
+        const [before,inserted]=await db.batch([
+          prepare('SELECT digest,expires FROM activations WHERE person=? AND expires>unixepoch()',recipient),
+          prepare(`INSERT INTO activations(person,digest,expires)
+          SELECT id,?,unixepoch()+172800 FROM people WHERE active=1 AND id=? AND email=?
+          ON CONFLICT(person) DO UPDATE SET digest=excluded.digest,expires=excluded.expires RETURNING person`,hashed,recipient,p.email)
+        ])
+        previous=before.results[0]||null
+        if(!inserted.results.length){await mark('cancelado');continue}
       }
       // No reintentar automáticamente un envío ambiguo; la reserva queda en revisión.
       // 429 significa rechazo de la API: el aviso permanece pendiente para una futura ejecución.
@@ -92,7 +98,15 @@ export async function dispatchNotices(env,{person=null,fetcher=fetch,limit=8}={}
         'Content-Type':'application/json','Idempotency-Key':'cerebros-portal/'+ref},body:JSON.stringify(buildMail(p.email,events,code)),
         signal:AbortSignal.timeout(12000),redirect:'error'})
       if(request.status===429){
-        if(hashed)await prepare('DELETE FROM activations WHERE person=? AND digest=?',recipient,hashed).run()
+        if(hashed){
+          // Restaurar sólo el enlace anterior aún vigente y sólo si sigue
+          // presente el digest de este intento. Si alguien cambió contraseña,
+          // correo, estado de la cuenta o consumió/reemplazó el enlace, no revivirlo.
+          await db.batch([
+            ...(previous?[prepare('UPDATE activations SET digest=?,expires=? WHERE person=? AND digest=? AND ?>unixepoch()',previous.digest,previous.expires,recipient,hashed,previous.expires)]:[]),
+            prepare('DELETE FROM activations WHERE person=? AND digest=?',recipient,hashed)
+          ])
+        }
         await mark('pendiente');result.deferred=true;break
       }
       if(!request.ok)throw Error('provider rejected send')

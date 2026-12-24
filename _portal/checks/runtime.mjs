@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import {Miniflare,convertV4MiniflareOptions} from 'miniflare'
 import assert from 'node:assert/strict'
 import {digest} from '../auth.mjs'
+import {dispatchNotices} from '../resend.mjs'
 import {html,css,js} from '../ui.mjs'
 const read=f=>fs.readFileSync('_portal/'+f,'utf8')
 const mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',workers:[{name:'portal',
@@ -85,5 +86,27 @@ try{
  assert.equal(roster.length,1)
  assert.equal(roster[0].group_id,group)
  assert.equal(roster[0].person,await getUser(combined.email))
+ // Proveedor simulado con D1 real en memoria; jamás se contacta Resend.
+ const recoveryEmail='recovery@example.test'
+ await db.prepare("INSERT INTO people(role,email,name) VALUES ('cliente',?,'Recuperación ficticia')").bind(recoveryEmail).run()
+ const recoveryPerson=await getUser(recoveryEmail)
+ const mailEnv={DB:db,RESEND_ENABLED:'1',RESEND_API_KEY:'fake_test_secret'}
+ let lastInvite=''
+ const send=async(url,init)=>{
+   assert.equal(url,'https://api.resend.com/emails')
+   lastInvite=JSON.parse(init.body).html.match(/#acceso=([0-9a-f]{32})/)[1]
+   return Response.json({id:'test-recovery'})
+ }
+ assert.equal((await dispatchNotices(mailEnv,{person:recoveryPerson,fetcher:send})).sent,1)
+ const oldInvite=lastInvite
+ await db.prepare('UPDATE outbox SET created=unixepoch()-7200 WHERE person=?').bind(recoveryPerson).run()
+ await api('recover','',{email:recoveryEmail})
+ assert.ok((await dispatchNotices(mailEnv,{person:recoveryPerson,fetcher:async()=>new Response('',{status:429})})).deferred)
+ assert.deepEqual(await api('invitation','',{invite:oldInvite}),{email:recoveryEmail})
+ assert.equal((await dispatchNotices(mailEnv,{person:recoveryPerson,fetcher:send})).sent,1)
+ assert.notEqual(lastInvite,oldInvite)
+ await api('invitation','',{invite:oldInvite},410)
+ await api('activate','',{email:recoveryEmail,invite:lastInvite,code:'e'.repeat(64)})
+ await api('invitation','',{invite:lastInvite},410)
  console.log('OK workerd + D1, activación, alta, curso, inscripción, agenda, asistencia, tareas, solicitud, PDF, cuota, archivo, pago, desactivar y reactivar')
 }finally{await mf.dispose()}
